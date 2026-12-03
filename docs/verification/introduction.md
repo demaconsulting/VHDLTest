@@ -15,11 +15,14 @@ Local items:
 
 - **VHDLTest**: system, subsystem, and unit verification.
 
-OTS items:
+Runtime OTS items:
 
 - **YamlDotNet**: integration and usage verification.
 - **DemaConsulting.TestResults**: integration and usage verification.
 - **DemaConsulting.HelpCards**: integration and usage verification.
+
+OTS tools (evidence produced in CI):
+
 - **xUnit**: integration and usage verification.
 - **DemaConsulting.ReqStream**: integration and usage verification.
 - **DemaConsulting.BuildMark**: integration and usage verification.
@@ -32,6 +35,10 @@ OTS items:
 - **DemaConsulting.SarifMark**: integration and usage verification.
 - **DemaConsulting.SonarMark**: integration and usage verification.
 - **dotnet-sonarscanner**: integration and usage verification.
+- **DemaConsulting.CanvasNet.Tool**: integration and usage verification.
+- **DemaConsulting.YamlLint.Tool**: integration and usage verification.
+- **DemaConsulting.TextLint.Tool**: integration and usage verification.
+- **DemaConsulting.LintMark**: integration and usage verification.
 
 The following topics are out of scope:
 
@@ -48,6 +55,9 @@ Local items have parallel artifacts in:
 - Verification: `docs/verification/vhdltest.md`, `docs/verification/vhdltest[/{subsystem-name}...]/{item}.md`
 - Source: `src/DEMAConsulting.VHDLTest[/{SubsystemName}...]/{Item}.cs`
 - Tests: `test/DEMAConsulting.VHDLTest.Tests[/{SubsystemName}...]/{Item}Tests.cs`
+
+Runtime OTS items have verification documents in `docs/verification/ots/`, and OTS tools in
+`docs/verification/ots/tools/`.
 
 Review-sets: defined in `.reviewmark.yaml`
 

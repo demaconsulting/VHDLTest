@@ -11,24 +11,28 @@ VHDLTest follows a policy of minimal OTS dependency: only libraries that provide
 functionality that would be complex and error-prone to implement in-house are included. Each
 OTS dependency is pinned to a specific version and reviewed for license compatibility. Runtime
 dependencies are limited to those required at end-user execution time; build and analysis tools
-are included only as `PrivateAssets` or as .NET global tools.
+are included only as `PrivateAssets` or as local .NET tools in `.config/dotnet-tools.json`.
 
 ## Runtime Dependencies
 
-The following OTS libraries are deployed with VHDLTest as runtime dependencies:
+The following OTS libraries are deployed with VHDLTest as runtime dependencies. They are parts of the
+system in `docs/sysml2/model/ots.sysml`, and each unit that uses one declares a dependency on it:
 
-| Item | Purpose |
-| --- | --- |
-| YamlDotNet | YAML deserialization of configuration files |
-| DemaConsulting.TestResults | TRX and JUnit XML test results file generation |
-| DemaConsulting.HelpCards | Built-in help cards and the `help` command |
+| Item | Purpose | Used by |
+| --- | --- | --- |
+| YamlDotNet | YAML deserialization of configuration files | `ConfigDocument` |
+| DemaConsulting.TestResults | TRX and JUnit XML test results file generation | `TestResults` |
+| DemaConsulting.HelpCards | Built-in help cards and the `help` command | `HelpCommand` |
 
 Detailed integration design for each runtime dependency is in its own document under
 `docs/design/ots/`.
 
-## Build and Analysis Tools
+## OTS Tools
 
-The following OTS tools are used in the build pipeline and are not deployed with VHDLTest:
+The following OTS tools build, test, lint, and document VHDLTest and are not deployed with it. They
+are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`:
+
+![OTS Tools](ToolchainView.svg)
 
 | Item | Purpose |
 | --- | --- |
@@ -40,11 +44,14 @@ The following OTS tools are used in the build pipeline and are not deployed with
 | DemaConsulting.ReviewMark | Formal review enforcement |
 | DemaConsulting.PandocTool | Markdown to HTML conversion |
 | DemaConsulting.WeasyprintTool | HTML to PDF conversion |
-| DemaConsulting.FileAssert | File comparison in CI |
+| DemaConsulting.CanvasNet.Tool | Diagram rendering in the Pandoc filter and the hero image |
+| DemaConsulting.FileAssert | Document and artifact assertions in CI |
 | DemaConsulting.SarifMark | SARIF report processing |
 | DemaConsulting.SonarMark | SonarCloud quality gate check |
 | DemaConsulting.SysML2Tools | Architecture model validation and diagram rendering |
+| DemaConsulting.YamlLint.Tool | YAML lint and auto-fix |
+| DemaConsulting.TextLint.Tool | Spell checking |
+| DemaConsulting.LintMark | Markdown lint and auto-fix |
 
-Detailed integration design for each build and analysis tool that requires formal OTS coverage
-is in its own document under `docs/design/ots/`. See *SysML2Tools OTS Design* for the
-architecture model validation and diagram rendering tool.
+Detailed integration design for each OTS tool is in its own document under
+`docs/design/ots/tools/`.

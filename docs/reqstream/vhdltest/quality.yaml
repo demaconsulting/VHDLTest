@@ -1,6 +1,6 @@
 ---
 # Quality/process requirements grouping VHDLTest's use of off-the-shelf (OTS) build,
-# test, and documentation tooling. These requirements exist so that OTS-derived
+# test, lint, and documentation tooling. These requirements exist so that OTS-derived
 # requirements (which describe capabilities VHDLTest relies on from third-party or
 # sibling-repository tools, not user-visible VHDLTest functionality) are not reported
 # as orphans by `dotnet reqstream --requirements requirements.yaml --enforce`.
@@ -8,19 +8,16 @@ sections:
   - title: Quality Requirements
     requirements:
       - id: VHDLTest-Quality-TestInfrastructure
-        title: The repository shall rely on xUnit and DemaConsulting.TestResults to execute tests and produce standard test-result files.
+        title: The repository shall rely on xUnit to execute the tests and report their results.
         tags: [quality]
         justification: |
-          Automated testing depends on xUnit's execution/reporting capabilities, and
-          persisting results in TRX/JUnit formats depends on the DemaConsulting.TestResults
-          library. This grouping requirement links those OTS requirements to the quality
-          root so they participate in orphan detection without being falsely reported as
-          disconnected from VHDLTest functionality.
+          Automated testing depends on xUnit's execution and reporting capabilities. This
+          grouping requirement links those OTS tool requirements to the quality root so they
+          participate in orphan detection without being falsely reported as disconnected from
+          VHDLTest functionality.
         children:
           - VHDLTest-OTS-xUnit-Execute
           - VHDLTest-OTS-xUnit-Report
-          - VHDLTest-OTS-TestResults
-          - VHDLTest-OTS-TestResults-JUnit
 
       - id: VHDLTest-Quality-RequirementsTraceability
         title: The repository shall rely on ReqStream and ReviewMark to enforce requirements traceability and file-review compliance.
@@ -74,25 +71,27 @@ sections:
           - VHDLTest-OTS-SonarScanner-Publish
 
       - id: VHDLTest-Quality-DocumentationTooling
-        title: The repository shall rely on PandocTool and WeasyprintTool to render compliance documents to PDF.
+        title: The repository shall rely on PandocTool, WeasyprintTool, and CanvasNet to render compliance documents to PDF.
         tags: [quality]
         justification: |
           Converting generated markdown documentation into distributable PDF compliance
-          evidence depends on PandocTool and WeasyprintTool. This grouping requirement
+          evidence depends on PandocTool and WeasyprintTool, and the diagrams of those
+          documents are drawn by the CanvasNet Pandoc filter. This grouping requirement
           links those OTS requirements to the quality root so they participate in orphan
           detection without being falsely reported as disconnected from VHDLTest
           functionality.
         children:
           - VHDLTest-OTS-PandocTool
           - VHDLTest-OTS-WeasyprintTool
+          - VHDLTest-OTS-CanvasNet-PandocFilter
+          - VHDLTest-OTS-CanvasNet-Render
 
       - id: VHDLTest-Quality-TestAndModelingUtilities
-        title: The repository shall rely on FileAssert, SysML2Tools, and YamlDotNet to verify generated artifacts, maintain the architecture model, and parse requirements YAML.
+        title: The repository shall rely on FileAssert and SysML2Tools to verify generated artifacts and maintain the architecture model.
         tags: [quality]
         justification: |
-          Post-build artifact verification depends on FileAssert; the SysML2 architecture
-          model is linted and rendered via SysML2Tools; and requirements YAML parsing
-          depends on YamlDotNet. This grouping requirement links those OTS requirements to
+          Post-build artifact verification depends on FileAssert, and the SysML2 architecture
+          model is linted and rendered via SysML2Tools. This grouping requirement links those OTS requirements to
           the quality root so they participate in orphan detection without being falsely
           reported as disconnected from VHDLTest functionality.
         children:
@@ -102,4 +101,19 @@ sections:
           - VHDLTest-OTS-FileAssert-Validate
           - VHDLTest-OTS-SysML2Tools
           - VHDLTest-OTS-SysML2Tools-Lint
-          - VHDLTest-OTS-YamlDotNet
+
+      - id: VHDLTest-Quality-Linting
+        title: The repository shall lint its YAML, Markdown, and spelling on every CI run.
+        tags: [quality]
+        justification: |
+          Lint outcomes (well-formed YAML, consistent Markdown, and correct spelling) keep the
+          configuration and the compliance documents trustworthy for maintainers and reviewers.
+          CI only lints and fails on findings; repairing fixable problems is a local fix.ps1 step.
+          This grouping requirement roots the OTS requirements of the lint and auto-fix tools so
+          they are not orphaned.
+        children:
+          - VHDLTest-OTS-YamlLint-Lint
+          - VHDLTest-OTS-YamlLint-Fix
+          - VHDLTest-OTS-LintMark-Lint
+          - VHDLTest-OTS-LintMark-Fix
+          - VHDLTest-OTS-TextLint-SpellCheck

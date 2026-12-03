@@ -15,6 +15,7 @@ sections:
             tags: [ots]
             tests:
               - SysML2Tools_RenderSvgSelfTest
+              - SysML2Tools_DesignDiagramsSvg
 
           - id: VHDLTest-OTS-SysML2Tools-Lint
             title: >-

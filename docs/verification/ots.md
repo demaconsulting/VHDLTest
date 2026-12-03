@@ -9,11 +9,10 @@ VHDLTest verifies OTS software items through two complementary approaches:
    API through the VHDLTest unit under test. These tests prove that the required OTS features work
    correctly within the VHDLTest integration context.
 
-2. **CI pipeline validation** — For build and analysis tools, verification is provided by the
-   tool's successful execution in CI. Non-zero exit codes from any tool step fail the pipeline.
-   Each tool is validated implicitly every time the CI pipeline runs: a passing pipeline is
-   evidence that all pipeline tools executed correctly. Several tools also provide an explicit
-   `--validate` self-validation mode that writes TRX test results consumed by ReqStream.
+2. **CI evidence** — OTS tools never ship and are verified by the evidence they produce in CI:
+   their own self-validation results (`--validate --results`), FileAssert assertions on the
+   artifacts they produce, or, for a test framework such as xUnit, the test run itself.
+   Non-zero exit codes from any tool step also fail the pipeline.
 
 ## OTS Items
 
@@ -32,8 +31,12 @@ VHDLTest verifies OTS software items through two complementary approaches:
 | DemaConsulting.PandocTool | Build | CI pipeline execution |
 | DemaConsulting.WeasyprintTool | Build | CI pipeline execution |
 | DemaConsulting.FileAssert | Build | CI pipeline execution |
-| dotnet-sonarscanner | Build | CI pipeline execution |
+| dotnet-sonarscanner | Build | CI pipeline execution and FileAssert report-task check |
 | DemaConsulting.SysML2Tools | Build | CI pipeline execution and self-validation |
+| DemaConsulting.CanvasNet.Tool | Build | CI pipeline execution and self-validation |
+| DemaConsulting.YamlLint.Tool | Build | CI pipeline execution and self-validation |
+| DemaConsulting.TextLint.Tool | Build | CI pipeline execution and self-validation |
+| DemaConsulting.LintMark | Build | CI pipeline execution and self-validation |
 
 Detailed verification evidence for each OTS item is in its own document under
-`docs/verification/ots/`.
+`docs/verification/ots/` (runtime items) and `docs/verification/ots/tools/` (OTS tools).

@@ -58,6 +58,10 @@ input-files:
   - docs/verification/ots/tools/weasyprinttool.md
   - docs/verification/ots/tools/fileassert.md
   - docs/verification/ots/tools/sonarscanner.md
+  - docs/verification/ots/tools/yamllint.md
+  - docs/verification/ots/tools/textlint.md
+  - docs/verification/ots/tools/lintmark.md
+  - docs/verification/ots/tools/canvasnet.md
 # Template configuration
 template: template.html
 
