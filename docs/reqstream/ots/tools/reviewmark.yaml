@@ -41,7 +41,7 @@ sections:
             title: ReviewMark shall display command usage and available options when invoked with --help.
             justification: |
               dotnet reviewmark --help prints the command usage and available options,
-              documented as the "Help display" feature in docs/design/ots/reviewmark.md.
+              documented as the "Help display" feature in docs/design/ots/tools/reviewmark.md.
             tags: [ots]
             tests:
               - ReviewMark_HelpDisplay
@@ -51,7 +51,7 @@ sections:
             justification: |
               dotnet reviewmark --index <glob-path> indexes PDF evidence files matching the
               given glob path into the evidence store, documented as the "Index scan"
-              feature in docs/design/ots/reviewmark.md.
+              feature in docs/design/ots/tools/reviewmark.md.
             tags: [ots]
             tests:
               - ReviewMark_IndexScan
@@ -61,7 +61,7 @@ sections:
             justification: |
               dotnet reviewmark --dir <directory> sets the working directory used for
               default paths and glob scanning, documented as the "Working-directory
-              override" feature in docs/design/ots/reviewmark.md.
+              override" feature in docs/design/ots/tools/reviewmark.md.
             tags: [ots]
             tests:
               - ReviewMark_WorkingDirectoryOverride
@@ -71,7 +71,7 @@ sections:
             justification: |
               dotnet reviewmark --enforce exits with a non-zero code if any file in a
               review-set lacks current review evidence, documented as the "Enforce" feature
-              in docs/design/ots/reviewmark.md.
+              in docs/design/ots/tools/reviewmark.md.
             tags: [ots]
             tests:
               - ReviewMark_Enforce
@@ -81,7 +81,7 @@ sections:
             justification: |
               dotnet reviewmark --elaborate <id> prints a markdown elaboration of the
               specified review set, documented as the "Elaborate" feature in
-              docs/design/ots/reviewmark.md.
+              docs/design/ots/tools/reviewmark.md.
             tags: [ots]
             tests:
               - ReviewMark_Elaborate
@@ -92,7 +92,7 @@ sections:
               dotnet reviewmark --depth <#> sets the default markdown heading depth applied
               to all generated documents (plan, report, and elaboration) when no per-document
               depth override is supplied, documented as the "Depth flag" feature in
-              docs/design/ots/reviewmark.md.
+              docs/design/ots/tools/reviewmark.md.
             tags: [ots]
             tests:
               - ReviewMark_DepthFlag

@@ -18,7 +18,7 @@ sections:
             justification: |
               DemaConsulting.BuildMark's Git integration capability reads commit and branch
               metadata from the local git repository to enrich the generated build notes, as
-              described in docs/design/ots/buildmark.md's "Git integration" feature.
+              described in docs/design/ots/tools/buildmark.md's "Git integration" feature.
             tags: [ots]
             tests:
               - BuildMark_GitIntegration
@@ -28,7 +28,7 @@ sections:
             justification: |
               DemaConsulting.BuildMark's issue tracking capability queries the GitHub API for
               issues referenced by the build run and includes them in the generated build
-              notes document, as described in docs/design/ots/buildmark.md's "Issue tracking"
+              notes document, as described in docs/design/ots/tools/buildmark.md's "Issue tracking"
               feature.
             tags: [ots]
             tests:
@@ -38,7 +38,7 @@ sections:
             title: BuildMark shall include a known-issues section in the report when requested.
             justification: |
               dotnet buildmark --include-known-issues includes a known-issues section in the
-              generated report, as described in docs/design/ots/buildmark.md's "Known-issues
+              generated report, as described in docs/design/ots/tools/buildmark.md's "Known-issues
               reporting" feature.
             tags: [ots]
             tests:
@@ -49,7 +49,7 @@ sections:
             justification: |
               DemaConsulting.BuildMark's rules routing capability determines which report
               sections are included for a given build context, as described in
-              docs/design/ots/buildmark.md's "Rules routing" feature.
+              docs/design/ots/tools/buildmark.md's "Rules routing" feature.
             tags: [ots]
             tests:
               - BuildMark_RulesRouting
