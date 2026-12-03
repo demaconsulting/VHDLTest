@@ -14,4 +14,7 @@ package VHDLTest_TestResults {
 
     // Writes the TRX and JUnit results files
     dependency TestResults to OtsDependencies::DemaConsultingTestResults;
+
+    // Creates the folder of the results file before writing it
+    dependency TestResults to VHDLTest_PathHelpers::PathHelpers;
 }

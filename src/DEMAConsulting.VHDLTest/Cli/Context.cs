@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DEMAConsulting.VHDLTest.Utilities;
+
 namespace DEMAConsulting.VHDLTest.Cli;
 
 /// <summary>
@@ -38,6 +40,30 @@ namespace DEMAConsulting.VHDLTest.Cli;
 /// </remarks>
 public sealed class Context : IDisposable
 {
+    /// <summary>
+    ///     Every option name the command line accepts.
+    /// </summary>
+    /// <remarks>
+    ///     An option that takes a value must not swallow another option of the tool as that value (for
+    ///     example <c>--log --silent</c>), so the next token is checked against this exact list. Other
+    ///     values that start with <c>-</c> are still accepted.
+    /// </remarks>
+    private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+    {
+        "-v", "--version",
+        "-h", "-?", "--help",
+        "--silent",
+        "--verbose",
+        "-0", "--exit-0",
+        "--validate",
+        "--depth",
+        "-l", "--log",
+        "-c", "--config",
+        "-r", "--result", "--results",
+        "-s", "--simulator",
+        "--"
+    };
+
     /// <summary>
     ///     Output log-file writer (when logging output to file)
     /// </summary>
@@ -280,8 +306,9 @@ public sealed class Context : IDisposable
     /// <returns>A fully initialized <see cref="Context"/> ready for use.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="args"/> is null.</exception>
     /// <exception cref="InvalidOperationException">
-    ///     Thrown when an unrecognized argument flag is provided or a required option value
-    ///     is missing (e.g., <c>-c</c> with no following filename).
+    ///     Thrown when an unrecognized argument flag is provided, a required option value
+    ///     is missing (e.g., <c>-c</c> with no following filename) or is another option name
+    ///     (e.g., <c>--log --silent</c>), or the log file cannot be opened.
     /// </exception>
     public static Context Create(string[] args)
     {
@@ -397,7 +424,7 @@ public sealed class Context : IDisposable
             }
         }
 
-        return new Context(logFile != null ? new StreamWriter(logFile) : null)
+        return new Context(logFile != null ? OpenLogFile(logFile) : null)
         {
             Version = version,
             Help = help,
@@ -414,19 +441,44 @@ public sealed class Context : IDisposable
     }
 
     /// <summary>
+    ///     Opens the log file for writing, creating its folder when that folder does not exist.
+    /// </summary>
+    /// <param name="logFile">Path of the log file. Must not be null.</param>
+    /// <returns>The log-file writer; ownership passes to the caller.</returns>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the file cannot be opened (a file-system error
+    ///     or a malformed path).
+    /// </exception>
+    private static StreamWriter OpenLogFile(string logFile)
+    {
+        try
+        {
+            // Create the folder of the log file when it does not exist, then open the file
+            PathHelpers.CreateParentDirectory(logFile);
+            return new StreamWriter(logFile);
+        }
+        catch (Exception ex) when (PathHelpers.IsFileWriteError(ex))
+        {
+            throw new InvalidOperationException($"Failed to open log file '{logFile}': {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
     ///     Advances the enumerator to the next argument and returns it, centralizing the
     ///     enumerator-exhaustion check across all value-argument call sites in
     ///     <see cref="Create"/> so each call site stays readable. Throws
     ///     <see cref="InvalidOperationException"/> with the caller-provided diagnostic message
-    ///     when the argument array has been exhausted before the required value was found.
+    ///     when the argument array has been exhausted before the required value was found, or when
+    ///     the next argument is one of the tool's own option names (so <c>--log --silent</c> does not
+    ///     create a file named <c>--silent</c>).
     /// </summary>
     /// <param name="enumerator">Argument enumerator</param>
     /// <param name="message">Error message if missing</param>
     /// <returns>Next argument</returns>
-    /// <exception cref="InvalidOperationException">Thrown if missing</exception>
+    /// <exception cref="InvalidOperationException">Thrown if missing or if the next argument is an option name</exception>
     private static string GetArgument(IEnumerator<string> enumerator, string message)
     {
-        if (!enumerator.MoveNext())
+        if (!enumerator.MoveNext() || KnownOptions.Contains(enumerator.Current))
         {
             throw new InvalidOperationException(message);
         }

@@ -107,3 +107,19 @@ actually ran and passed) and does not contain `"test_fail_1"` (proving the filte
 was not executed at all) — closing the false-positive gap where a completely broken filter
 that runs zero tests would also produce `ExitCode == 0`.
 This scenario is tested by `Program_Run_WithTestFilter_RunsOnlyMatchingTests`.
+
+**IsExpectedError_UserCausedErrors**: Verifies that argument, operation, file-system,
+malformed-path, and bad-data exceptions are classified as expected failures.
+This scenario is tested by `Program_IsExpectedError_UserCausedErrors_ReturnsTrue`.
+
+**IsExpectedError_ProgrammingErrors**: Verifies that programming errors such as
+`NullReferenceException` are not classified as expected, so they keep their stack trace.
+This scenario is tested by `Program_IsExpectedError_ProgrammingErrors_ReturnsFalse`.
+
+**Main_LogFolderIsFile**: Verifies that `Main` with a log path whose parent is an existing file
+prints one `Error: Failed to open log file ...` line without a stack trace and sets exit code 1.
+This scenario is tested by `Program_Main_LogFolderIsFile_PrintsErrorAndSetsExitCodeOne`.
+
+**Run_MissingConfigFile**: Verifies that `Run` reports a configuration file that does not exist as
+an `Error:` line without a stack trace and exit code 1.
+This scenario is tested by `Program_Run_MissingConfigFile_ReportsErrorWithoutStackTrace`.

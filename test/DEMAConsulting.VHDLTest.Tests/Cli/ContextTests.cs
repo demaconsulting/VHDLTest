@@ -999,4 +999,97 @@ public class ContextTests
         // Assert: nothing should reach the console
         Assert.Empty(writer.ToString());
     }
+
+    /// <summary>
+    /// Test that an option name is not taken as the value of the log option
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogOptionFollowedByOption_ThrowsInvalidOperationException()
+    {
+        // Act: --log is followed by another option instead of a file name
+        var ex = Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: the missing-value message is reported, and no file named --silent was created
+        Assert.Equal("Missing log output file name", ex.Message);
+        Assert.False(File.Exists("--silent"));
+    }
+
+    /// <summary>
+    /// Test that an option name is not taken as the value of the results option
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsOptionFollowedByOption_ThrowsInvalidOperationException()
+    {
+        // Act: --results is followed by another option instead of a file name
+        var ex = Assert.Throws<InvalidOperationException>(() => Context.Create(["--results", "--validate"]));
+
+        // Assert: the missing-value message is reported
+        Assert.Equal("Missing results file name", ex.Message);
+    }
+
+    /// <summary>
+    /// Test that a value starting with a dash that is not an option name is still accepted
+    /// </summary>
+    [Fact]
+    public void Context_Create_ValueStartingWithDashNotAnOption_IsAccepted()
+    {
+        // Act: the simulator name starts with a dash but is not an option of the tool
+        using var context = Context.Create(["--simulator", "-custom"]);
+
+        // Assert: the value was accepted as the simulator name
+        Assert.Equal("-custom", context.Simulator);
+    }
+
+    /// <summary>
+    /// Test that the log option creates the missing folder of the log file
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFileInMissingFolder_CreatesFolderAndWritesLog()
+    {
+        // Arrange: a log file below a folder that does not exist yet
+        var root = Path.Combine(Path.GetTempPath(), $"context_log_{Guid.NewGuid():N}");
+        var logFile = Path.Combine(root, "logs", "output.log");
+        try
+        {
+            // Act: create the context and write a line through it
+            using (var context = Context.Create(["--silent", "--log", logFile]))
+            {
+                context.WriteLine("logged line");
+            }
+
+            // Assert: the folder was created and the log was written
+            Assert.Contains("logged line", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Test that a log file whose folder cannot be created is reported as an operation error
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFileFolderIsFile_ThrowsInvalidOperationException()
+    {
+        // Arrange: a log path whose parent folder is an existing file
+        var blocker = Path.GetTempFileName();
+        try
+        {
+            var logFile = Path.Combine(blocker, "output.log");
+
+            // Act: create the context with the blocked log path
+            var ex = Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", logFile]));
+
+            // Assert: the message names the log file
+            Assert.StartsWith($"Failed to open log file '{logFile}':", ex.Message);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
 }

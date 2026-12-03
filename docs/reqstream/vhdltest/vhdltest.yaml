@@ -123,6 +123,49 @@ sections:
               - VHDLTest-Cli-Context-LogFile
               - VHDLTest-Cli-Context-Dispose
 
+          - id: VHDLTest-Cmd-OptionValue
+            title: VHDLTest shall not take one of its option names as the value of an option that needs a value.
+            tags: [system]
+            justification: |
+              A command such as '--log --silent' is almost certainly a missing file name, not a
+              request to write a file named '--silent'. Reporting the missing value keeps the
+              mistake visible instead of silently creating an oddly named file.
+            tests:
+              - VHDLTest_LogFollowedByOption_ReportsMissingValue
+            children:
+              - VHDLTest-Cli-Context-OptionValue
+
+          - id: VHDLTest-Cmd-OutputFolders
+            title: VHDLTest shall create the missing folders of the --log and --results files.
+            tags: [system]
+            justification: |
+              CI pipelines commonly direct logs and results into a fresh output folder. Creating
+              the folder lets such a pipeline run without a separate step that prepares it.
+            tests:
+              - VHDLTest_LogAndResultsInMissingFolder_CreatesFoldersAndWritesFiles
+            children:
+              - VHDLTest-Cli-Context-LogFolder
+              - VHDLTest-Results-TestResults-Folder
+              - VHDLTest-SelfTest-Validation-ResultsFolder
+              - VHDLTest-Utilities-OutputFolder
+
+          - id: VHDLTest-Cmd-OutputErrors
+            title: >-
+              VHDLTest shall report a --log or --results file that cannot be written as an
+              'Error:' line without a stack trace and exit with code 1.
+            tags: [system]
+            justification: |
+              A folder that cannot be created or a locked file is a problem with what the user
+              supplied, not a defect of the tool, so a one-line error and a failing exit code are
+              the useful report for people and CI pipelines.
+            tests:
+              - VHDLTest_LogFolderIsFile_ReportsErrorAndReturnsOne
+              - VHDLTest_ResultsFolderIsFile_ReportsErrorAndReturnsOne
+            children:
+              - VHDLTest-Cli-Context-LogOpenError
+              - VHDLTest-Program-ExpectedErrors
+              - VHDLTest-SelfTest-Validation-ResultsError
+
       - title: Test Execution
         requirements:
           - id: VHDLTest-Test-Success

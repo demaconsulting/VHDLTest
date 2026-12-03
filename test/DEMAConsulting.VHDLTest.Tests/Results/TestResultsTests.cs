@@ -497,4 +497,54 @@ public class TestResultsTests
         // Act / Assert: passing null must throw ArgumentNullException
         Assert.Throws<ArgumentNullException>(() => results.PrintSummary(null!));
     }
+
+    /// <summary>
+    ///     Verifies that SaveResults creates the missing folder of the results file before writing it.
+    /// </summary>
+    [Fact]
+    public void TestResults_SaveResults_MissingFolder_CreatesFolderAndFile()
+    {
+        // Arrange: an empty result set and a results file below a folder that does not exist yet
+        var root = Path.Combine(Path.GetTempPath(), $"testresults_{Guid.NewGuid():N}");
+        var trxFile = Path.Combine(root, "nested", "results.trx");
+        var results = new TestResults("TestRun", "TestCodeBase");
+
+        try
+        {
+            // Act: save to the TRX file in the missing folder
+            results.SaveResults(trxFile);
+
+            // Assert: the folder was created and the file written
+            Assert.True(File.Exists(trxFile));
+            Assert.Contains("TestRun", File.ReadAllText(trxFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Verifies that SaveResults throws IOException when the folder of the file is an existing file.
+    /// </summary>
+    [Fact]
+    public void TestResults_SaveResults_FolderIsFile_ThrowsIOException()
+    {
+        // Arrange: a results path whose parent folder is an existing file
+        var blocker = Path.GetTempFileName();
+        var results = new TestResults("TestRun", "TestCodeBase");
+
+        try
+        {
+            // Act / Assert: the folder cannot be created
+            Assert.ThrowsAny<IOException>(() => results.SaveResults(Path.Combine(blocker, "results.trx")));
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
 }

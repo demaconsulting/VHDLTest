@@ -185,3 +185,34 @@ sections:
                 tests:
                   - Context_Create_WithLogOption_WritesToLogFile
                   - Context_Create_WithLongLogOption_WritesToLogFile
+
+              - id: VHDLTest-Cli-Context-OptionValue
+                title: >-
+                  Context shall throw InvalidOperationException with the missing-value message when the
+                  value of an option is one of the tool's option names.
+                justification: |
+                  An option name in place of a value (for example '--log --silent') is a missing value;
+                  treating it as one avoids writing a file named after an option. Other values that
+                  start with '-' are still accepted, so unusual names remain possible.
+                tests:
+                  - Context_Create_LogOptionFollowedByOption_ThrowsInvalidOperationException
+                  - Context_Create_ResultsOptionFollowedByOption_ThrowsInvalidOperationException
+                  - Context_Create_ValueStartingWithDashNotAnOption_IsAccepted
+
+              - id: VHDLTest-Cli-Context-LogFolder
+                title: Context shall create the missing folder of the --log file before opening it.
+                justification: |
+                  Writing the log into a folder that does not exist yet must work, so CI pipelines
+                  need no separate step to prepare the output folder.
+                tests:
+                  - Context_Create_LogFileInMissingFolder_CreatesFolderAndWritesLog
+
+              - id: VHDLTest-Cli-Context-LogOpenError
+                title: >-
+                  Context shall throw InvalidOperationException naming the log file when its folder
+                  cannot be created or the file cannot be opened.
+                justification: |
+                  Wrapping the file-system error in an operation error with the file name gives the
+                  user an actionable 'Error:' line instead of a stack trace.
+                tests:
+                  - Context_Create_LogFileFolderIsFile_ThrowsInvalidOperationException

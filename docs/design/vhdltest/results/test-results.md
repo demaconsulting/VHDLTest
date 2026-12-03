@@ -67,11 +67,14 @@ per-test pass/fail line, and writes an empty line separator.
 
 - *Parameters*: `string fileName` — destination path; extension determines format.
 - *Returns*: void.
-- *Preconditions*: `fileName` is not null, empty, or whitespace-only; the destination directory is writable.
+- *Preconditions*: `fileName` is not null, empty, or whitespace-only; the destination folder exists or
+  can be created (`PathHelpers.CreateParentDirectory` creates it before the write).
 - *Postconditions*: a file at `fileName` has been written; format is JUnit XML for the `.xml`
   extension, TRX for all other extensions. For each failed test, the error message is formed
   by joining all `RunLineType.Error` output lines with a newline separator.
-- Throws `ArgumentException` when `fileName` is null, empty, or whitespace-only.
+- Throws `ArgumentException` when `fileName` is null, empty, or whitespace-only, and lets the file
+  write failures of `PathHelpers.IsFileWriteError` (for example `IOException` when a file has the
+  folder's name) propagate to the caller, which reports them.
 
 **SaveToTrx**: Backward-compatibility wrapper; delegates to `SaveResults`.
 
@@ -101,6 +104,7 @@ simulator propagate to the caller.
 #### Dependencies
 
 - **Context** — provides I/O channels for progress and summary output.
+- **PathHelpers** — creates the folder of the results file before `SaveResults` writes it.
 - **Options** — supplies the working directory, configuration, and test list.
 - **Simulator** — executes the compile and test steps, returning `RunResults`.
 - **TestResult** — represents each individual test outcome held in `Tests`.

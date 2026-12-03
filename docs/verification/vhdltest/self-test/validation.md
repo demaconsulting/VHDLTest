@@ -60,3 +60,15 @@ This scenario is tested by `Validation_Run_MockSimulator_IncludesOSVersionInRepo
 non-zero code and produces a descriptive error message when given an unrecognized simulator
 name, confirming that the tool fails gracefully rather than silently crashing.
 This scenario is tested by `Validation_Run_InvalidSimulator_ReturnsFailure`.
+
+**ResultsFileInMissingFolder**: Verifies that `--validate --results` into a folder that does not
+exist creates the folder and writes the results file.
+This scenario is tested by `Validation_Run_ResultsFileInMissingFolder_CreatesFolderAndSavesResults`.
+
+**ResultsFolderIsFile**: Verifies that a results path whose parent is an existing file prints
+`Error: Failed to write results file: ...` and exits with code 1.
+This scenario is tested by `Validation_Run_ResultsFolderIsFile_ReportsErrorAndReturnsOne`.
+
+**InformationTable_AllLinesSameWidth**: Verifies that the header, the separator, and the five rows
+of the system information table all have the same width.
+This scenario is tested by `Validation_Run_InformationTable_AllLinesSameWidth`.

@@ -524,6 +524,33 @@ reviews:
       - src/DEMAConsulting.VHDLTest/SelfTest/Validation.cs  # source
       - test/**/SelfTest/ValidationTests.cs  # unit/integration tests
 
+  # Utilities subsystem review
+  - id: VHDLTest-Utilities
+    title: Review that VHDLTest Utilities Subsystem Satisfies Subsystem Requirements
+    context:
+      - docs/design/vhdltest.md
+      - docs/reqstream/vhdltest/vhdltest.yaml
+    paths:
+      - docs/reqstream/vhdltest/utilities/utilities.yaml  # subsystem requirements
+      - docs/design/vhdltest/utilities.md  # subsystem design
+      - docs/verification/vhdltest/utilities.md  # verification document
+      - test/**/Utilities/UtilitiesSubsystemTests.cs  # subsystem integration tests
+
+  # PathHelpers unit review
+  - id: VHDLTest-Utilities-PathHelpers
+    title: Review that VHDLTest Utilities PathHelpers Implementation is Correct
+    context:
+      - docs/design/vhdltest.md
+      - docs/reqstream/vhdltest/vhdltest.yaml
+      - docs/design/vhdltest/utilities.md
+      - docs/reqstream/vhdltest/utilities/utilities.yaml
+    paths:
+      - docs/reqstream/vhdltest/utilities/path-helpers.yaml  # requirements
+      - docs/design/vhdltest/utilities/path-helpers.md  # design
+      - docs/verification/vhdltest/utilities/path-helpers.md  # verification document
+      - src/DEMAConsulting.VHDLTest/Utilities/PathHelpers.cs  # source
+      - test/**/Utilities/PathHelpersTests.cs  # unit tests
+
   # OTS reviews - one per OTS item, no local source code
   - id: OTS-YamlDotNet
     title: Review that YamlDotNet Provides Required Functionality

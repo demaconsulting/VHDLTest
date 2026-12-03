@@ -45,6 +45,8 @@ input-files:
   - docs/design/vhdltest/results/test-results.md
   - docs/design/vhdltest/self-test.md
   - docs/design/vhdltest/self-test/validation.md
+  - docs/design/vhdltest/utilities.md
+  - docs/design/vhdltest/utilities/path-helpers.md
   - docs/design/ots.md
   - docs/design/ots/yamldotnet.md
   - docs/design/ots/demaconsulting-testresults.md

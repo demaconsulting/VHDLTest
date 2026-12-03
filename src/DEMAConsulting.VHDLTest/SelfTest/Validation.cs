@@ -23,6 +23,7 @@ using System.Runtime.InteropServices;
 using DEMAConsulting.VHDLTest.Cli;
 using DEMAConsulting.VHDLTest.Results;
 using DEMAConsulting.VHDLTest.Run;
+using DEMAConsulting.VHDLTest.Utilities;
 
 namespace DEMAConsulting.VHDLTest.SelfTest;
 
@@ -45,6 +46,15 @@ internal static class Validation
     private const string ValidationFolder = "validation.tmp";
 
     /// <summary>
+    ///     Minimum width of the value column of the validation information table.
+    /// </summary>
+    /// <remarks>
+    ///     Typical values fit in 50 characters; a longer value (for example a long Linux OS
+    ///     description) widens the whole column so every row of the table keeps the same width.
+    /// </remarks>
+    private const int MinimumValueWidth = 50;
+
+    /// <summary>
     ///     Executes the full self-validation sequence and reports results.
     /// </summary>
     /// <param name="context">Program context; must not be null.</param>
@@ -52,7 +62,9 @@ internal static class Validation
     ///     Writes a Markdown-formatted system information table (VHDLTest version, machine name,
     ///     OS description, .NET runtime, UTC timestamp) then calls
     ///     <see cref="ValidateTestPasses"/> and <see cref="ValidateTestFails"/>.
-    ///     If <c>context.ResultsFile</c> is non-null, saves results to that path.
+    ///     If <c>context.ResultsFile</c> is non-null, saves results to that path, creating its folder when
+    ///     needed; a results file that cannot be written is reported through
+    ///     <see cref="Context.WriteError"/> as <c>Error: Failed to write results file: ...</c>.
     ///     Writes a final summary with total/passed/failed counts and, when no errors occurred,
     ///     a "Validation Passed" line.
     /// </remarks>
@@ -64,13 +76,7 @@ internal static class Validation
         // Write validation header
         context.WriteLine($"{new string('#', context.Depth)} DEMAConsulting.VHDLTest");
         context.WriteLine("");
-        context.WriteLine("| Information         | Value                                              |");
-        context.WriteLine("| :------------------ | :------------------------------------------------- |");
-        context.WriteLine($"| VHDLTest Version    | {Program.Version,-50} |");
-        context.WriteLine($"| Machine Name        | {Environment.MachineName,-50} |");
-        context.WriteLine($"| OS Version          | {RuntimeInformation.OSDescription,-50} |");
-        context.WriteLine($"| DotNet Runtime      | {RuntimeInformation.FrameworkDescription,-50} |");
-        context.WriteLine($"| Time Stamp          | {$"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC",-50} |");
+        WriteInformationTable(context);
         context.WriteLine("");
         context.WriteLine("Tests:");
         context.WriteLine("");
@@ -80,10 +86,17 @@ internal static class Validation
         ValidateTestPasses(context, results);
         ValidateTestFails(context, results);
 
-        // Save results if requested
+        // Save results if requested; a file that cannot be written is reported as an error
         if (context.ResultsFile != null)
         {
-            results.SaveResults(context.ResultsFile);
+            try
+            {
+                results.SaveResults(context.ResultsFile);
+            }
+            catch (Exception ex) when (PathHelpers.IsFileWriteError(ex))
+            {
+                context.WriteError($"Error: Failed to write results file: {ex.Message}");
+            }
         }
 
         // Print summary
@@ -106,6 +119,43 @@ internal static class Validation
         if (context.Errors == 0)
         {
             context.WriteLine("\nValidation Passed");
+        }
+    }
+
+    /// <summary>
+    ///     Writes the system information table of the validation report.
+    /// </summary>
+    /// <param name="context">Program context; must not be null.</param>
+    /// <remarks>
+    ///     The header, the separator, and every row use the same computed column widths: the name
+    ///     column is as wide as the longest name (or the <c>Information</c> heading), and the value
+    ///     column is <see cref="MinimumValueWidth"/> characters or the length of the longest value,
+    ///     so every line of the table has the same width.
+    /// </remarks>
+    private static void WriteInformationTable(Context context)
+    {
+        // Collect the rows of the table
+        (string Name, string Value)[] rows =
+        [
+            ("VHDLTest Version", Program.Version),
+            ("Machine Name", Environment.MachineName),
+            ("OS Version", RuntimeInformation.OSDescription),
+            ("DotNet Runtime", RuntimeInformation.FrameworkDescription),
+            ("Time Stamp", $"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
+        ];
+
+        // Compute one width per column for the header, the separator, and every row
+        const string nameHeading = "Information";
+        const string valueHeading = "Value";
+        var nameWidth = Math.Max(nameHeading.Length, rows.Max(row => row.Name.Length));
+        var valueWidth = Math.Max(MinimumValueWidth, rows.Max(row => row.Value.Length));
+
+        // Write the table with every cell padded to its column width
+        context.WriteLine($"| {nameHeading.PadRight(nameWidth)} | {valueHeading.PadRight(valueWidth)} |");
+        context.WriteLine($"| :{new string('-', nameWidth - 1)} | :{new string('-', valueWidth - 1)} |");
+        foreach (var (name, value) in rows)
+        {
+            context.WriteLine($"| {name.PadRight(nameWidth)} | {value.PadRight(valueWidth)} |");
         }
     }
 

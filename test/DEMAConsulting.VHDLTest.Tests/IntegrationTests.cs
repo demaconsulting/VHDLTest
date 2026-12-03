@@ -1021,4 +1021,127 @@ public partial class IntegrationTests
             Directory.Delete(path, recursive: true);
         }
     }
+
+    /// <summary>
+    /// Test the log and results flags create the missing folders of their files
+    /// </summary>
+    [Fact]
+    public void VHDLTest_LogAndResultsInMissingFolder_CreatesFoldersAndWritesFiles()
+    {
+        // Arrange: a config file, and log and results files below folders that do not exist yet
+        var configFile = CreateConfigurationFile("test_missing_folder", "file_test.vhd", "file_test_tb");
+        var root = Path.Combine(Path.GetTempPath(), $"vhdltest_out_{Guid.NewGuid():N}");
+        var logFile = Path.Combine(root, "logs", "run.log");
+        var resultsFile = Path.Combine(root, "results", "run.trx");
+
+        try
+        {
+            // Act: run with log and results files in the missing folders
+            var exitCode = Runner.Run(
+                out _,
+                "dotnet",
+                "DEMAConsulting.VHDLTest.dll",
+                "--log", logFile,
+                "--results", resultsFile,
+                "--simulator", "mock",
+                "--config", configFile);
+
+            // Assert: success, and both files were written
+            Assert.Equal(0, exitCode);
+            Assert.Contains("Passed file_test_tb", File.ReadAllText(logFile));
+            Assert.Contains("<TestRun", File.ReadAllText(resultsFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+
+            DeleteFileIfExists(configFile);
+        }
+    }
+
+    /// <summary>
+    /// Test a log file whose folder is an existing file is reported as an error with exit code 1
+    /// </summary>
+    [Fact]
+    public void VHDLTest_LogFolderIsFile_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a log path whose parent folder is an existing file
+        var blocker = Path.GetTempFileName();
+        var logFile = Path.Combine(blocker, "run.log");
+
+        try
+        {
+            // Act: run with the blocked log path
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                "DEMAConsulting.VHDLTest.dll",
+                "--log", logFile,
+                "--version");
+
+            // Assert: exit code 1 and one plain error line without a stack trace
+            Assert.Equal(1, exitCode);
+            Assert.Contains($"Error: Failed to open log file '{logFile}':", output);
+            Assert.DoesNotContain("   at ", output);
+        }
+        finally
+        {
+            DeleteFileIfExists(blocker);
+        }
+    }
+
+    /// <summary>
+    /// Test a results file whose folder is an existing file is reported as an error with exit code 1
+    /// </summary>
+    [Fact]
+    public void VHDLTest_ResultsFolderIsFile_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a config file, and a results path whose parent folder is an existing file
+        var configFile = CreateConfigurationFile("test_results_blocked", "file_test.vhd", "file_test_tb");
+        var blocker = Path.GetTempFileName();
+        var resultsFile = Path.Combine(blocker, "run.trx");
+
+        try
+        {
+            // Act: run with the blocked results path
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                "DEMAConsulting.VHDLTest.dll",
+                "--results", resultsFile,
+                "--simulator", "mock",
+                "--config", configFile);
+
+            // Assert: exit code 1 and the results write failure reported
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Failed to write results file:", output);
+        }
+        finally
+        {
+            DeleteFileIfExists(blocker);
+            DeleteFileIfExists(configFile);
+        }
+    }
+
+    /// <summary>
+    /// Test an option name is not taken as the value of an option that needs a file name
+    /// </summary>
+    [Fact]
+    public void VHDLTest_LogFollowedByOption_ReportsMissingValue()
+    {
+        // Act: run with --log followed by another option
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            "DEMAConsulting.VHDLTest.dll",
+            "--log", "--silent",
+            "--version");
+
+        // Assert: the missing-value error is reported with exit code 1
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Missing log output file name", output);
+    }
 }

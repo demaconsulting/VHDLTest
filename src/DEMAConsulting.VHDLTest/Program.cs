@@ -23,6 +23,7 @@ using DEMAConsulting.VHDLTest.Cli;
 using DEMAConsulting.VHDLTest.Results;
 using DEMAConsulting.VHDLTest.SelfTest;
 using DEMAConsulting.VHDLTest.Simulators;
+using DEMAConsulting.VHDLTest.Utilities;
 
 namespace DEMAConsulting.VHDLTest;
 
@@ -66,9 +67,9 @@ public static class Program
     ///     <see cref="System.Environment.ExitCode"/> as is, and no <see cref="Context"/> is created.
     ///     Otherwise the primary output channel is <see cref="System.Environment.ExitCode"/>, set from
     ///     <see cref="Context.ExitCode"/> after <see cref="Run"/> completes. Two exception
-    ///     layers are present: <see cref="InvalidOperationException"/> is caught and reported
-    ///     as a formatted error message with exit code 1; all other exceptions are reported
-    ///     and re-thrown so that the runtime reports an unhandled exception with a non-zero
+    ///     layers are present: expected failures (see <see cref="IsExpectedError"/>) are caught and
+    ///     reported as <c>Error: {message}</c> with exit code 1 and no stack trace; all other exceptions
+    ///     are reported and re-thrown so that the runtime reports an unhandled exception with a non-zero
     ///     exit code.
     /// </remarks>
     /// <param name="args">Program arguments. Must not be null.</param>
@@ -88,13 +89,13 @@ public static class Program
             Run(context);
             Environment.ExitCode = context.ExitCode;
         }
-        catch (InvalidOperationException e)
+        catch (Exception e) when (IsExpectedError(e))
         {
-            // Report standard failure
+            // Report expected failures (bad arguments, file or data problems) without a stack trace
             Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine($"Error: {e.Message}");
             Console.ResetColor();
-            Environment.Exit(1);
+            Environment.ExitCode = 1;
         }
         catch (Exception e)
         {
@@ -186,9 +187,9 @@ public static class Program
                 context.WriteError(null);
             }
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Report operation error
+            // Report expected failures (operation, file, or data errors) without a stack trace
             context.WriteError($"Error: {ex.Message}");
         }
         catch (Exception ex)
@@ -196,6 +197,30 @@ public static class Program
             // Report unknown exception
             context.WriteError(ex.ToString());
         }
+    }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception to classify. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors (<see cref="ArgumentException"/>,
+    ///     <see cref="InvalidOperationException"/>), file-system errors and malformed paths (see
+    ///     <see cref="PathHelpers.IsFileWriteError"/>), and bad-data errors (<see cref="FormatException"/>,
+    ///     <see cref="InvalidDataException"/>); otherwise <see langword="false"/>. The configuration
+    ///     parser (<see cref="ConfigDocument"/>) already reports malformed YAML as an
+    ///     <see cref="InvalidOperationException"/>, so no YAML library type is needed here.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied (arguments, files, data), so a one-line
+    ///     <c>Error: {message}</c> with exit code 1 is the useful report; a stack trace is kept for
+    ///     everything else. The list lives in this one predicate so <see cref="Main"/> and
+    ///     <see cref="Run"/> classify failures the same way.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex)
+    {
+        return ex is ArgumentException or InvalidOperationException or FormatException or InvalidDataException
+            || PathHelpers.IsFileWriteError(ex);
     }
 
     /// <summary>

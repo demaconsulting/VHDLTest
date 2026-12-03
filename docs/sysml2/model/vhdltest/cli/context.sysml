@@ -11,4 +11,7 @@ package VHDLTest_Context {
             requirementFiles = ("docs/reqstream/vhdltest/cli/context.yaml");
         }
     }
+
+    // Creates the folder of the log file before opening it
+    dependency Context to VHDLTest_PathHelpers::PathHelpers;
 }

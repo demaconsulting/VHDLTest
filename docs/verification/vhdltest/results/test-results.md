@@ -86,3 +86,11 @@ This scenario is tested by `TestResults_PrintSummary_AllPassTests_WritesPassedCo
 **PrintSummary_AllFailTests_WritesFailedCountOnly**: Verifies that `PrintSummary` with an
 all-failing result set writes only the "Failed" count line, suppressing the "Passed" count.
 This scenario is tested by `TestResults_PrintSummary_AllFailTests_WritesFailedCountOnly`.
+
+**SaveResults_MissingFolder_CreatesFolderAndFile**: Verifies that `SaveResults` creates the missing
+folder of the results file and writes the file.
+This scenario is tested by `TestResults_SaveResults_MissingFolder_CreatesFolderAndFile`.
+
+**SaveResults_FolderIsFile_ThrowsIOException**: Verifies that `SaveResults` raises `IOException`
+when the folder of the results file is an existing file.
+This scenario is tested by `TestResults_SaveResults_FolderIsFile_ThrowsIOException`.

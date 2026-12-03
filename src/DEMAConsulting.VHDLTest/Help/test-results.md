@@ -35,8 +35,14 @@ examples:
   - name: missing-folder
     kind: command
     language: shell
-    description: The folder of the results file must exist. Exits 1.
+    description: A missing folder of the results file is created.
     content: '{{tool}} --config tests.yaml --simulator mock --results missing/results.trx full_adder_pass_tb'
+    expect: 'Passed 1 of 1 tests'
+  - name: blocked-folder
+    kind: command
+    language: shell
+    description: A folder that cannot be created is an error. Exits 1.
+    content: '{{tool}} --config tests.yaml --simulator mock --results tests.yaml/results.trx full_adder_pass_tb'
     exit: 1
     expect: 'Error: Failed to write results file'
 ---
@@ -59,9 +65,11 @@ message.
 
 **When it is written.** The file is written after all benches ran,
 also when some failed. It is not written when the build fails, because
-no bench ran. The folder of the file must exist; otherwise the tool
-prints `Error: Failed to write results file: ...` and exits 1
-([[#missing-folder]]). An existing file is replaced.
+no bench ran. A missing folder of the file is created
+([[#missing-folder]]). When the folder cannot be created or the file
+cannot be written, the tool prints
+`Error: Failed to write results file: ...` and exits 1
+([[#blocked-folder]]). An existing file is replaced.
 
 **In CI.** With `--exit-0` the step stays green while the results file
 records the failures, so a test-report task can show them

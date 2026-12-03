@@ -1,0 +1,17 @@
+---
+sections:
+  - title: VHDLTest Requirements
+    sections:
+      - title: Utilities Requirements
+        requirements:
+          - id: VHDLTest-Utilities-OutputFolder
+            title: The Utilities subsystem shall create the missing folders of an output file path.
+            justification: |
+              Every unit that writes an output file (the log file and the results file) needs the
+              same folder handling and the same classification of file write failures, so the
+              Utilities subsystem provides them once for all of them.
+            tests:
+              - UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile
+            children:
+              - VHDLTest-Utilities-PathHelpers-OutputFolder
+              - VHDLTest-Utilities-PathHelpers-WriteErrors

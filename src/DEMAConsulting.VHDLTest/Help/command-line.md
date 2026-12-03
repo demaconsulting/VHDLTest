@@ -83,9 +83,10 @@ tool prints `Error: Missing arguments` and the usage text and exits 1.
 The command that [[#silent-log]] prints writes the version to the log
 file only.
 
-**Errors.** An unknown option, an option without its value, or a
-`--depth` that is not a whole number of 1 or more prints `Error: ...`
-and exits 1 ([[#unknown-option]]).
+**Errors.** An unknown option, an option without its value (an option
+name such as `--silent` is not taken as a value), a `--depth` that is
+not a whole number of 1 or more, or a `--log` file that cannot be
+opened prints `Error: ...` and exits 1 ([[#unknown-option]]).
 These errors are found before `--silent` and `--log` take effect, so
 they are always printed and never logged. Other errors are hidden by
 `--silent`, still set exit code 1, and are written to the log file.

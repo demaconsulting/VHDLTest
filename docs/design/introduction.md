@@ -120,8 +120,10 @@ src/DEMAConsulting.VHDLTest/
 ├── Results/
 │   ├── TestResult.cs           — individual test result
 │   └── TestResults.cs          — collection of test results
-└── SelfTest/
-    └── Validation.cs           — self-validation test runner
+├── SelfTest/
+│   └── Validation.cs           — self-validation test runner
+└── Utilities/
+    └── PathHelpers.cs          — output folder creation and file write failure classification
 ```
 
 The design documentation mirrors this under `docs/design/vhdltest/`. The test project,

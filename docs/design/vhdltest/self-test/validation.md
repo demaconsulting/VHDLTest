@@ -32,8 +32,17 @@ because both callers would attempt to create and delete the same fixed-name temp
   than 0 if any validation failed; optionally a results file has been written.
 
 Writes a system information table (VHDLTest version, machine name, OS Version, .NET runtime,
-UTC timestamp), constructs a `TestResults` instance, calls `ValidateTestPasses` and
-`ValidateTestFails`, optionally calls `results.SaveResults`, and writes a final pass/fail summary.
+UTC timestamp) through `WriteInformationTable`, constructs a `TestResults` instance, calls
+`ValidateTestPasses` and `ValidateTestFails`, optionally calls `results.SaveResults`, and writes a
+final pass/fail summary. `SaveResults` creates the missing folder of the results file; a file write
+failure (`PathHelpers.IsFileWriteError`) is reported as `Error: Failed to write results file: ...`
+through `context.WriteError`, which sets exit code 1.
+
+**WriteInformationTable** (private static): Writes the system information table. The header, the
+separator, and every row use the same computed widths: the name column is as wide as the longest
+name (or the `Information` heading), and the value column is `MinimumValueWidth` (50) characters or
+the length of the longest value, so a long value such as a Linux OS description widens the whole
+column instead of one row.
 
 **ValidateTestPasses** (public static): Checks that VHDLTest correctly reports passing tests as
 passed.
@@ -124,7 +133,8 @@ outcome `RunLine` and wraps it in a `TestResult` with class name `"VHDLTest.Vali
 `Run` validates that `context` is not null via `ArgumentNullException.ThrowIfNull`. `RunValidation`
 uses a `finally` block for best-effort cleanup of the temporary folder and swallows
 `Directory.Delete` exceptions to avoid masking earlier failures. `ExtractValidationFiles` throws
-`InvalidOperationException` if an embedded resource stream cannot be opened.
+`InvalidOperationException` if an embedded resource stream cannot be opened. A results file that
+cannot be written is reported as an error instead of propagating.
 
 #### Dependencies
 
@@ -135,6 +145,7 @@ uses a `finally` block for best-effort cleanup of the temporary folder and swall
 - **TestResult** — represents each individual validation outcome.
 - **RunResults** — wraps the outcome of each validation scenario.
 - **RunLine** — represents the single outcome line passed into `RunResults`.
+- **PathHelpers** — classifies the failures of the results file write.
 
 #### Callers
 

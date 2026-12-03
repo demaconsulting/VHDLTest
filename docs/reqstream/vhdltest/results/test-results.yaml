@@ -96,3 +96,14 @@ sections:
                   lets callers and CI/CD systems report the failure accurately.
                 tests:
                   - TestResults_Execute_WithBuildFailure_ThrowsInvalidOperationException
+
+              - id: VHDLTest-Results-TestResults-Folder
+                title: >-
+                  TestResults shall create the missing folder of the results file before writing it,
+                  and raise an exception when the folder cannot be created.
+                justification: |
+                  Writing results into a fresh output folder must work, and a folder that cannot be
+                  created must surface as an exception that the callers report as an error.
+                tests:
+                  - TestResults_SaveResults_MissingFolder_CreatesFolderAndFile
+                  - TestResults_SaveResults_FolderIsFile_ThrowsIOException

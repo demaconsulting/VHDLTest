@@ -57,3 +57,32 @@ sections:
                   rather than leaving them with a bare non-zero exit code.
                 tests:
                   - Validation_Run_InvalidSimulator_ReturnsFailure
+
+              - id: VHDLTest-SelfTest-Validation-ResultsFolder
+                title: The Validation class shall create the missing folder of the results file.
+                justification: |
+                  Self-validation evidence is often written into a fresh output folder in CI;
+                  creating the folder avoids a separate preparation step.
+                tests:
+                  - Validation_Run_ResultsFileInMissingFolder_CreatesFolderAndSavesResults
+
+              - id: VHDLTest-SelfTest-Validation-ResultsError
+                title: >-
+                  The Validation class shall report a results file that cannot be written as
+                  'Error: Failed to write results file: ...' and exit with code 1.
+                justification: |
+                  A results file that cannot be written must fail the validation run visibly
+                  instead of crashing the tool with a stack trace.
+                tests:
+                  - Validation_Run_ResultsFolderIsFile_ReportsErrorAndReturnsOne
+
+              - id: VHDLTest-SelfTest-Validation-TableWidth
+                title: >-
+                  The Validation class shall write the header, separator, and every row of the
+                  system information table with the same computed column widths.
+                justification: |
+                  A Markdown table whose rows have different widths renders poorly in plain text
+                  and in documents that embed the validation report; computing the widths keeps
+                  the table aligned when a value (such as a long OS description) is wide.
+                tests:
+                  - Validation_Run_InformationTable_AllLinesSameWidth
