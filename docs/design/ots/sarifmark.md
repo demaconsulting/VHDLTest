@@ -23,7 +23,7 @@ dotnet sarifmark \
   --sarif artifacts/csharp.sarif \
   --report docs/code_quality/codeql-quality.md \
   --heading "VHDLTest CodeQL Analysis" \
-  --report-depth 1
+  --depth 1
 ```
 
 The generated markdown is then converted to HTML by PandocTool and to PDF by WeasyprintTool

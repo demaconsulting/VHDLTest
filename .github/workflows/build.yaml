@@ -658,7 +658,7 @@ jobs:
           dotnet buildmark
           --build-version ${{ inputs.version }}
           --report docs/build_notes/generated/build_notes.md
-          --report-depth 1
+          --depth 1
 
       - name: Display Build Notes Report
         shell: bash
@@ -735,7 +735,7 @@ jobs:
           --sarif artifacts/csharp.sarif
           --report docs/code_quality/generated/codeql-quality.md
           --heading "VHDLTest CodeQL Analysis"
-          --report-depth 1
+          --depth 1
 
       - name: Display CodeQL Quality Report
         shell: bash
@@ -754,7 +754,7 @@ jobs:
           --branch ${{ github.ref_name }}
           --token "$SONAR_TOKEN"
           --report docs/code_quality/generated/sonar-quality.md
-          --report-depth 1
+          --depth 1
 
       - name: Display SonarCloud Quality Report
         shell: bash
