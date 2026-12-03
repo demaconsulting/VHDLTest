@@ -36,6 +36,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 ///     <see cref="MockSimulator.Compile"/> and <see cref="MockSimulator.Test"/> pattern-matching
 ///     algorithms end-to-end.
 /// </remarks>
+[Collection("ConsoleTests")]
 public class MockSimulatorTests
 {
     /// <summary>

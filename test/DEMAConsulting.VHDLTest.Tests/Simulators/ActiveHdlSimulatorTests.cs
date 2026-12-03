@@ -29,12 +29,12 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 ///     Tests for the ActiveHDL simulator
 /// </summary>
 /// <remarks>
-///     Tests in this class are serialized via the <c>SimulatorEnvVarTests</c> collection because
+///     Tests in this class are serialized via the <c>ConsoleTests</c> collection because
 ///     <c>ActiveHdlSimulator_FindPath_WithEnvVar_ReturnsEnvVarValue</c> modifies the
 ///     <c>VHDLTEST_ACTIVEHDL_PATH</c> process-level environment variable, requiring serialization
 ///     to prevent race conditions with other environment-variable tests running in parallel.
 /// </remarks>
-[Collection("SimulatorEnvVarTests")]
+[Collection("ConsoleTests")]
 public class ActiveHdlSimulatorTests
 {
     /// <summary>

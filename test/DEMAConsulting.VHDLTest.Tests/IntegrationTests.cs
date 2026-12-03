@@ -31,6 +31,7 @@ namespace DEMAConsulting.VHDLTest.Tests;
 /// System-level integration tests for VHDLTest.
 /// These tests run the VHDLTest tool as a whole and verify end-to-end behavior.
 /// </summary>
+[Collection("ConsoleTests")]
 public partial class IntegrationTests
 {
     /// <summary>

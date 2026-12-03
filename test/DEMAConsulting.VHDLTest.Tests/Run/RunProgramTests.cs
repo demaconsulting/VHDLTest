@@ -25,6 +25,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Run;
 /// <summary>
 ///     Unit tests for the <see cref="RunProgram"/> class.
 /// </summary>
+[Collection("ConsoleTests")]
 public class RunProgramTests
 {
     /// <summary>

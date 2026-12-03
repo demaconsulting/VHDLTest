@@ -32,10 +32,10 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 ///     Exercises the compile and test processor instances by calling <c>Parse</c> with
 ///     pre-captured output strings — no live Vivado installation is required. Env-var mutation
 ///     in <c>VivadoSimulator_FindPath_WithEnvVar_ReturnsEnvVarValue</c> is serialized through
-///     the <c>SimulatorEnvVarTests</c> collection to prevent race conditions with other
+///     the <c>ConsoleTests</c> collection to prevent race conditions with other
 ///     env-var tests running in parallel.
 /// </remarks>
-[Collection("SimulatorEnvVarTests")]
+[Collection("ConsoleTests")]
 public class VivadoSimulatorTests
 {
     /// <summary>

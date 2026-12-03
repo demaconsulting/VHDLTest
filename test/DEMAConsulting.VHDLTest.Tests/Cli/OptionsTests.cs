@@ -25,6 +25,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Cli;
 /// <summary>
 /// Tests for parsing options
 /// </summary>
+[Collection("ConsoleTests")]
 public class OptionsTests
 {
     /// <summary>

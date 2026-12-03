@@ -29,13 +29,13 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 ///     Tests for the QuestaSim simulator.
 /// </summary>
 /// <remarks>
-///     All tests in this class are serialized via the SimulatorEnvVarTests collection because
+///     All tests in this class are serialized via the ConsoleTests collection because
 ///     QuestaSimSimulator_FindPath_WithEnvVar_ReturnsEnvVarValue modifies the
 ///     VHDLTEST_QUESTASIM_PATH process-level environment variable.
-///     The DisableParallelization = true collection definition in SimulatorTestCollections.cs
+///     The DisableParallelization = true collection definition in ConsoleTestCollections.cs
 ///     ensures these tests run sequentially with other env-var tests, preventing race conditions.
 /// </remarks>
-[Collection("SimulatorEnvVarTests")]
+[Collection("ConsoleTests")]
 public class QuestaSimSimulatorTests
 {
     /// <summary>

@@ -34,6 +34,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Run;
 ///     predictable exit codes and output, and exercises the full process-launch and
 ///     output-capture pipeline without requiring any additional test infrastructure.
 /// </remarks>
+[Collection("ConsoleTests")]
 public class RunSubsystemTests
 {
     /// <summary>

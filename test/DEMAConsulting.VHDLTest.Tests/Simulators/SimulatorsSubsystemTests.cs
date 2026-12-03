@@ -28,6 +28,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 /// These tests verify that <see cref="SimulatorFactory"/> and the simulator
 /// processors work together to select and classify simulator output.
 /// </summary>
+[Collection("ConsoleTests")]
 public class SimulatorsSubsystemTests
 {
     /// <summary>

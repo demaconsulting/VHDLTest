@@ -41,6 +41,7 @@ namespace DEMAConsulting.VHDLTest.Tests.SelfTest;
 ///       </item>
 ///     </list>
 /// </summary>
+[Collection("ConsoleTests")]
 public class ValidationTests
 {
     // -------------------------------------------------------------------------
