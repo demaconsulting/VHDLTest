@@ -63,8 +63,9 @@ when both pass. `--depth` sets the level of the first heading, as
 
 **Results files.** `--results <file>` also writes the outcome, as in
 [[#trx]]: `.xml` writes JUnit XML and any other extension a TRX file.
-The folder of the file must exist. `--config` and test-bench names are
-ignored.
+A missing folder of the file is created; a file that cannot be written
+prints `Error: Failed to write results file: ...` and exits 1.
+`--config` and test-bench names are ignored.
 
 **Evidence.** The tests have stable names, so a requirements file can
 list `VHDLTest_TestPasses` and `VHDLTest_TestFails` as the tests that

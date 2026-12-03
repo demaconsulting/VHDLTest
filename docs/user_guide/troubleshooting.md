@@ -38,8 +38,8 @@
 
 **Solution**:
 
-- Ensure the output directory exists
-- Verify write permissions on the output directory
+- A missing output folder is created; check that no file has the name of the folder
+- Verify write permissions on the output folder
 - Check disk space availability
 
 ## Debug Mode

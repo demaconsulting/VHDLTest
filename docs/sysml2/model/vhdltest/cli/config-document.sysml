@@ -11,4 +11,7 @@ package VHDLTest_ConfigDocument {
             requirementFiles = ("docs/reqstream/vhdltest/cli/config-document.yaml");
         }
     }
+
+    // Deserializes the YAML configuration file
+    dependency ConfigDocument to OtsDependencies::YamlDotNet;
 }

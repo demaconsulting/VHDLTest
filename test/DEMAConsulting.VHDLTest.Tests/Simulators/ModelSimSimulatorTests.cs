@@ -40,20 +40,20 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 ///         tests fast, hermetic, and runnable in any CI environment.
 ///     </para>
 ///     <para>
-///         <c>[Collection("SimulatorEnvVarTests")]</c> serialization is required because
+///         <c>[Collection("ConsoleTests")]</c> serialization is required because
 ///         <see cref="ModelSimSimulator_FindPath_WithEnvVar_ReturnsEnvVarValue"/> mutates the
 ///         <c>VHDLTEST_MODELSIM_PATH</c> process-level environment variable. Concurrent mutation of
 ///         the same environment variable by parallel test classes would create race conditions,
 ///         producing non-deterministic test results. Serializing via the shared
-///         <c>SimulatorEnvVarTests</c> collection prevents this.
+///         <c>ConsoleTests</c> collection prevents this.
 ///     </para>
 /// </remarks>
-// All tests in this class are serialized via the SimulatorEnvVarTests collection because
+// All tests in this class are serialized via the ConsoleTests collection because
 // ModelSimSimulator_FindPath_WithEnvVar_ReturnsEnvVarValue modifies the
 // VHDLTEST_MODELSIM_PATH process-level environment variable.
-// The DisableParallelization = true collection definition in SimulatorTestCollections.cs
+// The DisableParallelization = true collection definition in ConsoleTestCollections.cs
 // ensures these tests run sequentially with other env-var tests, preventing race conditions.
-[Collection("SimulatorEnvVarTests")]
+[Collection("ConsoleTests")]
 public class ModelSimSimulatorTests
 {
     /// <summary>

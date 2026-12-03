@@ -18,23 +18,39 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-namespace DEMAConsulting.VHDLTest.Tests.Simulators;
+using DEMAConsulting.VHDLTest.Utilities;
+
+namespace DEMAConsulting.VHDLTest.Tests.Utilities;
 
 /// <summary>
-///     Marks simulator test classes that read or write process-level environment variables
-///     (e.g., <c>VHDLTEST_GHDL_PATH</c>, <c>VHDLTEST_NVC_PATH</c>,
-///     <c>VHDLTEST_ACTIVEHDL_PATH</c>, <c>VHDLTEST_MODELSIM_PATH</c>) so that xUnit
-///     serializes them and prevents race conditions between parallel test class runs.
+/// Subsystem tests for the Utilities subsystem
 /// </summary>
-/// <remarks>
-///     Environment variables are process-global mutable state. Tests that temporarily modify
-///     them via try/finally must not run concurrently with other tests that read the same
-///     variable, because the window between Set and Restore in one test can overlap with a
-///     Read in another. Assigning all such test classes to this collection ensures they execute
-///     serially with respect to each other while still running in parallel with unrelated
-///     test classes.
-/// </remarks>
-[CollectionDefinition("SimulatorEnvVarTests", DisableParallelization = true)]
-public sealed class SimulatorEnvVarTestsCollection
+public class UtilitiesSubsystemTests
 {
+    /// <summary>
+    /// Test that an output file can be written into a folder that did not exist before
+    /// </summary>
+    [Fact]
+    public void UtilitiesSubsystem_OutputFileWorkflow_MissingFolder_CreatesFolderForFile()
+    {
+        // Arrange: an output file below a missing folder
+        var root = Path.Combine(Path.GetTempPath(), $"utilities_{Guid.NewGuid():N}");
+        var filePath = Path.Combine(root, "reports", "output.txt");
+        try
+        {
+            // Act: prepare the folder and write the file the way every output writer does
+            PathHelpers.CreateParentDirectory(filePath);
+            File.WriteAllText(filePath, "content");
+
+            // Assert: the file was written into the new folder
+            Assert.Equal("content", File.ReadAllText(filePath));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
 }

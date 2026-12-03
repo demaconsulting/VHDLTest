@@ -41,6 +41,7 @@ namespace DEMAConsulting.VHDLTest.Tests.SelfTest;
 ///       </item>
 ///     </list>
 /// </summary>
+[Collection("ConsoleTests")]
 public class ValidationTests
 {
     // -------------------------------------------------------------------------
@@ -239,5 +240,92 @@ public class ValidationTests
             Assert.NotEqual(0, exitCode);
             Assert.Contains("Simulator not found", output, StringComparison.OrdinalIgnoreCase);
         });
+    }
+
+    /// <summary>
+    /// Test that validation creates the missing folder of the results file
+    /// </summary>
+    [Fact]
+    public void Validation_Run_ResultsFileInMissingFolder_CreatesFolderAndSavesResults()
+    {
+        // Arrange: a results file below a folder that does not exist yet
+        var root = Path.Combine(Path.GetTempPath(), $"validation_out_{Guid.NewGuid():N}");
+        var resultsFile = Path.Combine(root, "results", "validation.trx");
+        try
+        {
+            // Act: run self-validation with the mock simulator
+            var exitCode = Runner.Run(
+                out _,
+                "dotnet",
+                "DEMAConsulting.VHDLTest.dll",
+                "--simulator", "mock",
+                "--validate",
+                "--results", resultsFile);
+
+            // Assert: success, and the results file was written into the new folder
+            Assert.Equal(0, exitCode);
+            Assert.Contains("VHDLTest_TestPasses", File.ReadAllText(resultsFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Test that validation reports a results file that cannot be written as an error
+    /// </summary>
+    [Fact]
+    public void Validation_Run_ResultsFolderIsFile_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a results path whose parent folder is an existing file
+        var blocker = Path.GetTempFileName();
+        var resultsFile = Path.Combine(blocker, "validation.trx");
+        try
+        {
+            // Act: run self-validation with the blocked results path
+            var exitCode = Runner.Run(
+                out var output,
+                "dotnet",
+                "DEMAConsulting.VHDLTest.dll",
+                "--simulator", "mock",
+                "--validate",
+                "--results", resultsFile);
+
+            // Assert: exit code 1 and the results write failure reported
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Failed to write results file:", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    /// Test that every line of the validation information table has the same width
+    /// </summary>
+    [Fact]
+    public void Validation_Run_InformationTable_AllLinesSameWidth()
+    {
+        // Act: run self-validation with the mock simulator
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            "DEMAConsulting.VHDLTest.dll",
+            "--simulator", "mock",
+            "--validate");
+
+        // Assert: the header, the separator, and the five rows all have the same width
+        var tableLines = output
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal))
+            .ToList();
+        Assert.Equal(0, exitCode);
+        Assert.Equal(7, tableLines.Count);
+        Assert.Single(tableLines.Select(line => line.Length).Distinct());
     }
 }

@@ -7,7 +7,7 @@ invokes a VHDL simulator, processes the simulation output, and reports test pass
 
 ## Architecture
 
-VHDLTest is structured as a single system containing five subsystems and one top-level unit. The `Program`
+VHDLTest is structured as a single system containing six subsystems and one top-level unit. The `Program`
 unit is the sole entry point and orchestrates all subsystems. The one exception is `Validation` (in the
 `SelfTest` subsystem), which calls back into `Program.Run` in-process as a re-entrant call to execute each
 embedded validation test scenario; this is the only circular dependency in the design.
@@ -53,6 +53,10 @@ flowchart TD
         Validation
     end
 
+    subgraph Utilities
+        PathHelpers
+    end
+
     Program --> Cli
     Program --> Simulators
     Program --> Results
@@ -61,6 +65,9 @@ flowchart TD
     Results --> Simulators
     Simulators --> Run
     SelfTest --> Program
+    Cli --> Utilities
+    Results --> Utilities
+    SelfTest --> Utilities
 ```
 
 ## External Interfaces
@@ -209,9 +216,18 @@ When `--validate` is specified, data flows through a re-entrant self-test path:
 | Invalid configuration YAML | `ReadFile` throws `InvalidOperationException` | Writes error; exits non-zero |
 | Unknown simulator name | `SimulatorFactory.Get` returns null | Throws "Simulator not found"; exits non-zero |
 | Simulator executable absent | `Compile`/`Test` throws `InvalidOperationException` | Writes error; exits non-zero |
-| Results file write failure | `TestResults.SaveResults` throws exception | Writes error; exits non-zero |
+| Option name as a value | `Context.Create` finds an option name | Missing-value error; exits 1 |
+| Results file write failure | `SaveResults` throws a file write error | Writes the error; exits 1 |
+| Log file cannot be opened | `Context.Create` cannot create its folder or open it | Writes the error; exits 1 |
 
-**Note**: All console error output (produced via `Context.WriteError`) is suppressed when
-`--silent` is active. Log-file output to the `--log` file is unaffected by `--silent` mode.
-Argument errors from `Context.Create` are printed by `Program.Main` before any `Context` exists, so
-`--silent` and `--log` do not apply to them; neither do they apply to the help command.
+A missing folder of the `--log` or `--results` file is created first (`PathHelpers`), so only a
+folder that cannot be created (for example because a file has its name) or a file that cannot be
+written is an error. `Program.IsExpectedError` classifies argument, operation, file-system,
+malformed-path, and bad-data errors as expected: `Main` and `Run` report them as one
+`Error: {message}` line with exit code 1 and no stack trace; any other exception keeps its stack trace.
+
+**`--silent` and `--log` rule**: argument errors (and a log file that cannot be opened) are found by
+`Context.Create` before the context exists, so `Program.Main` always prints them and they never reach
+the log file. Every later error goes through `Context.WriteError`, so `--silent` hides it on the
+console and `--log` records it, with exit code 1 either way. Neither option applies to the help
+command.

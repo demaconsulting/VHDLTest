@@ -27,7 +27,7 @@ dotnet sonarmark \
   --branch "${{ github.ref_name }}" \
   --token "$SONAR_TOKEN" \
   --report docs/code_quality/sonar-quality.md \
-  --report-depth 1
+  --depth 1
 ```
 
 The generated markdown is converted to HTML by PandocTool and to PDF by WeasyprintTool.

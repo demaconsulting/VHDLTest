@@ -122,6 +122,13 @@ Self-validation capabilities for regulated industries:
 - Environment information capture
 - Validation report generation
 
+### 8. Utilities (`Utilities/`)
+
+Shared helpers for output files:
+
+- `PathHelpers.CreateParentDirectory` creates the missing folder of the `--log` and `--results` files
+- `PathHelpers.IsFileWriteError` classifies file write failures, reported as `Error: ...` with exit code 1
+
 ## Key Design Patterns
 
 ### Factory Pattern

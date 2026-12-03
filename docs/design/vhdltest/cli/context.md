@@ -70,7 +70,7 @@ read the following token as a value argument. The following tokens are accepted:
 | `ExitZero` | `-0`, `--exit-0` | Sets `ExitZero = true` |
 | `Validate` | `--validate` | Sets `Validate = true` |
 | `Depth` | `--depth <n>` | Integer ≥ 1; throws on invalid value |
-| `_log` | `-l`, `--log <file>` | Opens a `StreamWriter` for the log file |
+| `_log` | `-l`, `--log <file>` | Creates the missing folder and opens a `StreamWriter` for the log file |
 | `ConfigFile` | `-c`, `--config <file>` | Sets `ConfigFile` to the next token |
 | `ResultsFile` | `-r`, `--result`, `--results <file>` | Sets `ResultsFile` to the next token |
 | `Simulator` | `-s`, `--simulator <name>` | Sets `Simulator` to the next token |
@@ -79,68 +79,24 @@ read the following token as a value argument. The following tokens are accepted:
 
 Unrecognized tokens starting with `-` throw `InvalidOperationException`.
 
-**Note on value-argument token consumption**: `GetArgument()` simply advances the enumerator
-to the next token and returns it verbatim. If a value-argument flag such as `--depth` is
-immediately followed by another flag token (for example, `--depth --verbose`), `GetArgument()`
-returns `"--verbose"` as the depth value, causing the subsequent integer-parse validation to
-throw `InvalidOperationException`. This behavior is intentional for `--depth` specifically: no
-lookahead heuristic is applied because the resulting non-integer value is unambiguously
-malformed once passed to `int.TryParse`. The other value-argument flags — `--log`, `--config`,
-`--result`/`--results`, and `--simulator` — perform no value validation at all: a flag-like
-token immediately following one of these is accepted verbatim as the value with no error (for
-example, `--config --verbose` silently sets `ConfigFile` to `"--verbose"`). This is a real,
-documented asymmetry between `--depth` and the other value flags, not a defect.
+**Note on value-argument token consumption**: `GetArgument()` advances the enumerator to the next
+token and returns it. When the arguments are exhausted, or when the next token is one of the
+tool's own option names (the `KnownOptions` set, for example `--log --silent`), it throws
+`InvalidOperationException` with the option's missing-value message, so no file named after an
+option is ever created. Other tokens that start with `-` but are not option names (for example
+`--simulator -custom`) are accepted as values.
 
-**Dispose**: Releases the log-file writer.
-
-- *Parameters*: none.
-- *Returns*: void.
-- *Preconditions*: none.
-- *Postconditions*: `_log` is flushed, closed, and set to `null`; subsequent I/O methods
-  silently skip log output because the null-conditional operator (`_log?.Write`,
-  `_log?.WriteLine`) becomes a no-op.
-
-**Write**: Writes colored text to the console (unless silent) and to the log file.
-
-- *Parameters*: `ConsoleColor color` — foreground color; `string text` — text to write without
-  a trailing newline.
-- *Returns*: void.
-- *Preconditions*: none.
-- *Postconditions*: Text is written to `Console` with the specified foreground color (reset
-  afterward) if `Silent` is false; text is also appended to `_log` if a log file is open.
-
-**WriteVerboseLine**: Writes a line of text only when `Verbose` is true.
-
-- *Parameters*: `string text` — text to write.
-- *Returns*: void.
-- *Preconditions*: none.
-- *Postconditions*: If `Verbose` is false, no output is produced; otherwise behaves as
-  `WriteLine`.
-
-**WriteLine**: Writes a line of text to the console (unless silent) and to the log file.
-
-- *Parameters*: `string text` — text to write.
-- *Returns*: void.
-- *Preconditions*: none.
-- *Postconditions*: Text line is written to `Console` if `Silent` is false; line is also
-  appended to `_log` if a log file is open.
-
-**WriteError**: Increments `Errors` and writes an error message in red to the console and log.
-
-- *Parameters*: `string? message` — error message; if null, `Errors` is incremented but no
-  text is written.
-- *Returns*: void.
-- *Preconditions*: none.
-- *Postconditions*: `Errors` is incremented by one; if `message` is non-null it is written in
-  `ConsoleColor.Red` to `Console` as a line (with newline, via `Console.WriteLine`) unless
-  `Silent` is true, and appended as a line (with newline, via `_log?.WriteLine`) to `_log`
-  if open. This distinguishes `WriteError` from `Write`, which writes without a newline.
+**Log file**: `OpenLogFile()` calls `PathHelpers.CreateParentDirectory` to create the missing folder
+of the log file and then opens the `StreamWriter`. A file-system error or malformed path
+(`PathHelpers.IsFileWriteError`) is wrapped in an `InvalidOperationException` with the message
+`Failed to open log file '<path>': <reason>`.
 
 #### Error Handling
 
 `Create` throws `ArgumentNullException` if `args` is null (via `ArgumentNullException.ThrowIfNull`).
 It throws `InvalidOperationException` for unrecognized option flags (tokens beginning with `-`)
-or when a value argument is required but the argument array is exhausted. An invalid value for
+or when a value argument is required but the argument array is exhausted or the next token is an
+option name. A log file that cannot be opened also throws `InvalidOperationException`. An invalid value for
 `--depth` (non-integer or less than 1) also throws `InvalidOperationException`. All exceptions
 from `Create` propagate to `Program.Main`, which catches and reports them.
 
@@ -150,6 +106,7 @@ in `Errors` is used by `Program.Main` to set `Environment.ExitCode` via `Context
 #### Dependencies
 
 - **System.IO** — `StreamWriter` for optional log-file output.
+- **PathHelpers** — creates the folder of the log file and classifies file write failures.
 - **System.Console** — console output and foreground color control.
 
 #### Callers

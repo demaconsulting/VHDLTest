@@ -28,6 +28,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Cli;
 /// <see cref="Options"/> work together as a complete command-line configuration pipeline,
 /// and that <see cref="HelpCommand"/> answers the built-in help command.
 /// </summary>
+[Collection("ConsoleTests")]
 public class CliSubsystemTests
 {
     /// <summary>

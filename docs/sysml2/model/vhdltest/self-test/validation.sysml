@@ -11,4 +11,7 @@ package VHDLTest_Validation {
             requirementFiles = ("docs/reqstream/vhdltest/self-test/validation.yaml");
         }
     }
+
+    // Reports a results file that cannot be written as an error
+    dependency Validation to VHDLTest_PathHelpers::PathHelpers;
 }

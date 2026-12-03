@@ -23,6 +23,7 @@ using DemaConsulting.TestResults.IO;
 using DEMAConsulting.VHDLTest.Cli;
 using DEMAConsulting.VHDLTest.Run;
 using DEMAConsulting.VHDLTest.Simulators;
+using DEMAConsulting.VHDLTest.Utilities;
 
 namespace DEMAConsulting.VHDLTest.Results;
 
@@ -207,13 +208,16 @@ public sealed class TestResults(string runName, string codeBase)
     /// </summary>
     /// <remarks>
     ///     Selects TRX format for <c>.trx</c> extensions and JUnit XML for <c>.xml</c> extensions;
-    ///     all other extensions default to TRX. Writes the serialized content to disk via
+    ///     all other extensions default to TRX. Creates the folder of the file when it does not exist
+    ///     (<see cref="PathHelpers.CreateParentDirectory"/>), then writes the serialized content to disk via
     ///     <see cref="File.WriteAllText(string, string)"/>; the file is created or overwritten. Throws
     ///     <see cref="ArgumentException"/> before any I/O if <paramref name="fileName"/> is
     ///     null, empty, or whitespace-only.
     /// </remarks>
     /// <param name="fileName">File name (extension determines format: .trx for TRX, .xml for JUnit, others default to TRX)</param>
-    /// <exception cref="ArgumentException">Thrown when fileName is null, empty, or whitespace-only</exception>
+    /// <exception cref="ArgumentException">Thrown when fileName is null, empty, or whitespace-only, or is not a valid path</exception>
+    /// <exception cref="IOException">Thrown when the folder cannot be created or the file cannot be written</exception>
+    /// <exception cref="UnauthorizedAccessException">Thrown when the folder or file may not be written</exception>
     public void SaveResults(string fileName)
     {
         // Validate parameter
@@ -264,7 +268,8 @@ public sealed class TestResults(string runName, string codeBase)
             ? JUnitSerializer.Serialize(testResults)
             : TrxSerializer.Serialize(testResults);
 
-        // Save the file
+        // Create the folder of the results file when it does not exist, then save the file
+        PathHelpers.CreateParentDirectory(fileName);
         File.WriteAllText(fileName, content);
     }
 

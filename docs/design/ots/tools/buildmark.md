@@ -9,7 +9,7 @@ artifacts. BuildMark is a CI pipeline tool; it is not deployed with VHDLTest.
 
 ### Features Used
 
-- **Build notes generation**: `buildmark --build-version ... --report ... --report-depth 1`
+- **Build notes generation**: `buildmark --build-version ... --report ... --depth 1`
   renders a markdown document summarizing the build run, version, and CI metadata.
 - **Self-validation**: `buildmark --validate --results ...` executes BuildMark's own
   internal test suite, writing results to a TRX file consumed by ReqStream.
@@ -34,7 +34,7 @@ runs `--validate` in the same job to produce a self-validation TRX result.
 dotnet buildmark \
   --build-version "${{ inputs.version }}" \
   --report docs/build_notes.md \
-  --report-depth 1
+  --depth 1
 ```
 
 ### Error Handling

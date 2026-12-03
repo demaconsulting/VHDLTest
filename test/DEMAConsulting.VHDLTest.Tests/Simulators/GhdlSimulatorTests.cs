@@ -40,15 +40,15 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 ///         tests fast, hermetic, and runnable in any CI environment.
 ///     </para>
 ///     <para>
-///         <c>[Collection("SimulatorEnvVarTests")]</c> serialization is required because
+///         <c>[Collection("ConsoleTests")]</c> serialization is required because
 ///         <see cref="GhdlSimulator_FindPath_WithEnvVar_ReturnsEnvVarValue"/> mutates the
 ///         <c>VHDLTEST_GHDL_PATH</c> process-level environment variable. Concurrent mutation of
 ///         the same environment variable by parallel test classes would create race conditions,
 ///         producing non-deterministic test results. Serializing via the shared
-///         <c>SimulatorEnvVarTests</c> collection prevents this.
+///         <c>ConsoleTests</c> collection prevents this.
 ///     </para>
 /// </remarks>
-[Collection("SimulatorEnvVarTests")]
+[Collection("ConsoleTests")]
 public class GhdlSimulatorTests
 {
     /// <summary>

@@ -459,5 +459,95 @@ public class ProgramTests
             }
         }
     }
-}
 
+    /// <summary>
+    ///     Test that IsExpectedError classifies argument, operation, file, and data errors as expected.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UserCausedErrors_ReturnsTrue()
+    {
+        // Act / Assert: errors caused by what the user supplied are expected
+        Assert.True(Program.IsExpectedError(new ArgumentException("argument")));
+        Assert.True(Program.IsExpectedError(new InvalidOperationException("operation")));
+        Assert.True(Program.IsExpectedError(new FileNotFoundException("missing")));
+        Assert.True(Program.IsExpectedError(new UnauthorizedAccessException("denied")));
+        Assert.True(Program.IsExpectedError(new NotSupportedException("path format")));
+        Assert.True(Program.IsExpectedError(new FormatException("format")));
+        Assert.True(Program.IsExpectedError(new InvalidDataException("data")));
+    }
+
+    /// <summary>
+    ///     Test that IsExpectedError leaves programming errors unexpected.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_ProgrammingErrors_ReturnsFalse()
+    {
+        // Act / Assert: programming errors keep their stack trace
+        Assert.False(Program.IsExpectedError(new NullReferenceException("bug")));
+        Assert.False(Program.IsExpectedError(new IndexOutOfRangeException("bug")));
+    }
+
+    /// <summary>
+    ///     Test that Main reports a log file that cannot be opened as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_LogFolderIsFile_PrintsErrorAndSetsExitCodeOne()
+    {
+        // Arrange: a log path whose parent folder is an existing file, and captured console output
+        var blocker = Path.GetTempFileName();
+        var originalOut = Console.Out;
+        var originalExitCode = Environment.ExitCode;
+        try
+        {
+            using var outWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            var logFile = Path.Combine(blocker, "output.log");
+
+            // Act: run Main with the blocked log path
+            Program.Main(["--log", logFile, "--version"]);
+
+            // Assert: one plain error line and exit code 1, without a stack trace
+            var output = outWriter.ToString();
+            Assert.Equal(1, Environment.ExitCode);
+            Assert.Contains($"Error: Failed to open log file '{logFile}':", output);
+            Assert.DoesNotContain("   at ", output);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Environment.ExitCode = originalExitCode;
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Run reports a missing configuration file as a plain error without a stack trace.
+    /// </summary>
+    [Fact]
+    public void Program_Run_MissingConfigFile_ReportsErrorWithoutStackTrace()
+    {
+        // Arrange: a configuration path that does not exist, and a log file to capture output
+        var logFile = Path.Combine(Path.GetTempPath(), $"program_missing_config_{Guid.NewGuid():N}.log");
+        var configFile = Path.Combine(Path.GetTempPath(), $"missing_{Guid.NewGuid():N}.yaml");
+        try
+        {
+            int exitCode;
+            using (var context = Context.Create(["--silent", "--log", logFile, "--simulator", "mock", "-c", configFile]))
+            {
+                // Act: run the program
+                Program.Run(context);
+                exitCode = context.ExitCode;
+            }
+
+            // Assert: exit code 1 and a single plain error line
+            var output = File.ReadAllText(logFile);
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: ", output);
+            Assert.DoesNotContain("   at ", output);
+        }
+        finally
+        {
+            File.Delete(logFile);
+        }
+    }
+}

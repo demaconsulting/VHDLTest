@@ -141,3 +141,23 @@ This scenario is tested by `Context_Create_WithLogOption_WritesToLogFile`.
 **Create_WithLongLogOption_WritesToLogFile**: Verifies that specifying `--log <file>` (long
 form) behaves identically to `-l`, opening the log file and writing all output to it.
 This scenario is tested by `Context_Create_WithLongLogOption_WritesToLogFile`.
+
+**Create_LogOptionFollowedByOption**: Verifies that `--log --silent` throws
+`InvalidOperationException` with the missing-value message and creates no file named `--silent`.
+This scenario is tested by `Context_Create_LogOptionFollowedByOption_ThrowsInvalidOperationException`.
+
+**Create_ResultsOptionFollowedByOption**: Verifies that `--results --validate` throws
+`InvalidOperationException` with the missing-value message.
+This scenario is tested by `Context_Create_ResultsOptionFollowedByOption_ThrowsInvalidOperationException`.
+
+**Create_ValueStartingWithDashNotAnOption**: Verifies that a value that starts with `-` but is not
+an option name (`--simulator -custom`) is still accepted.
+This scenario is tested by `Context_Create_ValueStartingWithDashNotAnOption_IsAccepted`.
+
+**Create_LogFileInMissingFolder**: Verifies that `--log` into a folder that does not exist creates
+the folder and writes the log.
+This scenario is tested by `Context_Create_LogFileInMissingFolder_CreatesFolderAndWritesLog`.
+
+**Create_LogFileFolderIsFile**: Verifies that a log path whose parent is an existing file throws
+`InvalidOperationException` naming the log file.
+This scenario is tested by `Context_Create_LogFileFolderIsFile_ThrowsInvalidOperationException`.

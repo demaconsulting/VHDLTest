@@ -5,6 +5,7 @@ package VHDLTest {
     public import VHDLTest_RunSubsystem::*;
     public import VHDLTest_SelfTestSubsystem::*;
     public import VHDLTest_SimulatorsSubsystem::*;
+    public import VHDLTest_UtilitiesSubsystem::*;
     private import SoftwareItemMetadata::*;
     private import OtsDependencies::*;
 
@@ -30,6 +31,7 @@ package VHDLTest {
         part run : RunSubsystem;
         part results : ResultsSubsystem;
         part selfTest : SelfTestSubsystem;
+        part utilities : UtilitiesSubsystem;
 
         part yamlDotNet : YamlDotNet;
         part demaConsultingTestResults : DemaConsultingTestResults;

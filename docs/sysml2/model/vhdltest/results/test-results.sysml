@@ -11,4 +11,10 @@ package VHDLTest_TestResults {
             requirementFiles = ("docs/reqstream/vhdltest/results/test-results.yaml");
         }
     }
+
+    // Writes the TRX and JUnit results files
+    dependency TestResults to OtsDependencies::DemaConsultingTestResults;
+
+    // Creates the folder of the results file before writing it
+    dependency TestResults to VHDLTest_PathHelpers::PathHelpers;
 }

@@ -42,22 +42,28 @@ input-files:
   - docs/verification/vhdltest/results/test-results.md
   - docs/verification/vhdltest/self-test.md
   - docs/verification/vhdltest/self-test/validation.md
+  - docs/verification/vhdltest/utilities.md
+  - docs/verification/vhdltest/utilities/path-helpers.md
   - docs/verification/ots.md
   - docs/verification/ots/yamldotnet.md
   - docs/verification/ots/demaconsulting-testresults.md
   - docs/verification/ots/help-cards.md
-  - docs/verification/ots/xunit.md
-  - docs/verification/ots/buildmark.md
-  - docs/verification/ots/versionmark.md
-  - docs/verification/ots/reqstream.md
-  - docs/verification/ots/sarifmark.md
-  - docs/verification/ots/sonarmark.md
-  - docs/verification/ots/reviewmark.md
-  - docs/verification/ots/sysml2tools.md
-  - docs/verification/ots/pandoctool.md
-  - docs/verification/ots/weasyprinttool.md
-  - docs/verification/ots/fileassert.md
-  - docs/verification/ots/sonarscanner.md
+  - docs/verification/ots/tools/xunit.md
+  - docs/verification/ots/tools/buildmark.md
+  - docs/verification/ots/tools/versionmark.md
+  - docs/verification/ots/tools/reqstream.md
+  - docs/verification/ots/tools/sarifmark.md
+  - docs/verification/ots/tools/sonarmark.md
+  - docs/verification/ots/tools/reviewmark.md
+  - docs/verification/ots/tools/sysml2tools.md
+  - docs/verification/ots/tools/pandoctool.md
+  - docs/verification/ots/tools/weasyprinttool.md
+  - docs/verification/ots/tools/fileassert.md
+  - docs/verification/ots/tools/sonarscanner.md
+  - docs/verification/ots/tools/yamllint.md
+  - docs/verification/ots/tools/textlint.md
+  - docs/verification/ots/tools/lintmark.md
+  - docs/verification/ots/tools/canvasnet.md
 # Template configuration
 template: template.html
 

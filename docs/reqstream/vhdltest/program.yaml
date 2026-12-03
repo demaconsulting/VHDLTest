@@ -118,3 +118,17 @@ sections:
               the configuration file are executed.
             tests:
               - Program_Run_WithTestFilter_RunsOnlyMatchingTests
+
+          - id: VHDLTest-Program-ExpectedErrors
+            title: >-
+              Program shall report argument, operation, file-system, malformed-path, and bad-data
+              errors as 'Error: {message}' with exit code 1 and no stack trace.
+            justification: |
+              These failures come from what the user supplied (arguments, files, data), so a
+              one-line error is the useful report; a stack trace is kept for programming errors.
+              One predicate classifies them for both Main and Run so the two paths agree.
+            tests:
+              - Program_IsExpectedError_UserCausedErrors_ReturnsTrue
+              - Program_IsExpectedError_ProgrammingErrors_ReturnsFalse
+              - Program_Main_LogFolderIsFile_PrintsErrorAndSetsExitCodeOne
+              - Program_Run_MissingConfigFile_ReportsErrorWithoutStackTrace

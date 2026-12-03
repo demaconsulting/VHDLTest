@@ -27,12 +27,12 @@ namespace DEMAConsulting.VHDLTest.Tests.Run;
 ///     Tests for <see cref="RunProcessor"/> class.
 /// </summary>
 /// <remarks>
-///     <c>[Collection("ProcessPathTests")]</c> serialization is required because
+///     <c>[Collection("ConsoleTests")]</c> serialization is required because
 ///     <see cref="RunProcessor_Execute_WithContext_ProgramOnlyInSystemDirectory_ResolvesSuccessfully"/>
 ///     temporarily replaces the process-level <c>PATH</c> environment variable, which would
 ///     otherwise break concurrently running tests that launch programs by bare name.
 /// </remarks>
-[Collection("ProcessPathTests")]
+[Collection("ConsoleTests")]
 public class RunProcessorTests
 {
     /// <summary>

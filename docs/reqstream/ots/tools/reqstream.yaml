@@ -32,7 +32,7 @@ sections:
               DemaConsulting.ReqStream's requirements processing capability reads
               requirements.yaml and every file listed in its includes: list, producing the
               structured requirements model consumed by the report, justifications, matrix,
-              and enforcement features described in docs/design/ots/reqstream.md.
+              and enforcement features described in docs/design/ots/tools/reqstream.md.
             tags: [ots]
             tests:
               - ReqStream_RequirementsProcessing

@@ -79,8 +79,8 @@ found before the run starts: they are always printed, even with
   value after it.
 - `Invalid value ... for option '--depth'`: use a whole number of 1 or
   more ([[#bad-depth]]).
-- `Could not find file`: the configuration file does not exist. The
-  message is followed by technical details ([[#missing-file]]).
+- `Could not find file`: the configuration file does not exist
+  ([[#missing-file]]).
 - `Configuration document <file> is invalid`: the file is not valid
   YAML or has a key other than `files` and `tests`, such as `test:`
   ([[#bad-config]]); see [[configuration]].
@@ -90,11 +90,13 @@ found before the run starts: they are always printed, even with
   `PATH` and its folder variable is not set.
 - `Build Failed`: a file did not compile, so no bench ran. Run again
   with `--verbose` to see every compiler line and command.
-- `Failed to write results file`: the folder of `--results` does not
-  exist or the file is locked.
+- `Failed to write results file`: the folder of `--results` cannot be
+  created (a file has its name) or the file is locked.
+- `Failed to open log file`: the same for the `--log` file. It is found
+  before the run starts, so it is always printed.
 - `Failed <bench>`: the bench reported an error or failure, or the
   simulator exited with an error. The red lines above it show why.
 - `Unknown help card`: the topic does not exist. The message lists the
   topics ([[#unknown-topic]]).
 
-The folder of the `--log` file must exist.
+A missing folder of the `--log` or `--results` file is created.

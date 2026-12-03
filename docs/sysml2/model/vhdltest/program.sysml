@@ -11,4 +11,7 @@ package VHDLTest_Program {
             requirementFiles = ("docs/reqstream/vhdltest/program.yaml");
         }
     }
+
+    // Classifies file write failures as expected errors
+    dependency Program to VHDLTest_PathHelpers::PathHelpers;
 }

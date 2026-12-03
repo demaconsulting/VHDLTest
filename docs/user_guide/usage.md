@@ -33,8 +33,15 @@ VHDLTest supports the following command line options:
 - `--` - End of options marker
 
 Errors in the arguments, such as an unknown option or an option without its value, print
-`Error: ...` and exit with code 1. They are found before `--silent` and `--log` take effect, so
-they are always printed and never written to the log file.
+`Error: ...` and exit with code 1. An option name is never taken as a value: `--log --silent`
+reports the missing log file name. A `--log` file that cannot be opened is reported the same way.
+These errors are found before `--silent` and `--log` take effect, so they are always printed and
+never written to the log file. Every later error is hidden by `--silent`, written to the log file
+by `--log`, and exits with code 1 either way.
+
+A missing folder of the `--log` or `--results` file is created. A folder that cannot be created
+(for example because a file has its name) or a file that cannot be written prints `Error: ...`
+and exits with code 1.
 
 ## Built-in Help
 
@@ -159,13 +166,13 @@ Example validation report:
 ```text
 # DEMAConsulting.VHDLTest
 
-| Information         | Value                                              |
-| :------------------ | :------------------------------------------------- |
-| VHDLTest Version    | 1.0.0                                              |
-| Machine Name        | BUILD-SERVER                                       |
-| OS Version          | Microsoft Windows NT 10.0.19045.0                  |
-| DotNet Runtime      | .NET 10.0.0                                        |
-| Time Stamp          | 2024-01-15 10:30:00 UTC                            |
+| Information      | Value                                              |
+| :--------------- | :------------------------------------------------- |
+| VHDLTest Version | 1.0.0                                              |
+| Machine Name     | BUILD-SERVER                                       |
+| OS Version       | Microsoft Windows NT 10.0.19045.0                  |
+| DotNet Runtime   | .NET 10.0.0                                        |
+| Time Stamp       | 2024-01-15 10:30:00 UTC                            |
 
 Tests:
 

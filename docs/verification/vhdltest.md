@@ -95,3 +95,19 @@ This scenario is tested by `IntegrationTest_TestExecutionErrorWithExit0_ReturnsZ
 **TestsPassed_ReturnsZeroExitCode**: Verifies that a passing test configuration using
 the mock simulator returns exit code 0, confirming the success path works end-to-end.
 This scenario is tested by `IntegrationTest_TestsPassed_ReturnsZeroExitCode`.
+
+**LogAndResultsInMissingFolder**: Verifies that `--log` and `--results` into folders that do not
+exist create the folders and write both files.
+This scenario is tested by `VHDLTest_LogAndResultsInMissingFolder_CreatesFoldersAndWritesFiles`.
+
+**LogFolderIsFile**: Verifies that a `--log` path whose parent is an existing file prints one
+`Error: Failed to open log file ...` line without a stack trace and exits with code 1.
+This scenario is tested by `VHDLTest_LogFolderIsFile_ReportsErrorAndReturnsOne`.
+
+**ResultsFolderIsFile**: Verifies that a `--results` path whose parent is an existing file prints
+`Error: Failed to write results file: ...` and exits with code 1.
+This scenario is tested by `VHDLTest_ResultsFolderIsFile_ReportsErrorAndReturnsOne`.
+
+**LogFollowedByOption**: Verifies that `--log --silent` reports the missing log file name and exits
+with code 1.
+This scenario is tested by `VHDLTest_LogFollowedByOption_ReportsMissingValue`.

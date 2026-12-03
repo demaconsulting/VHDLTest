@@ -26,8 +26,8 @@ First calls `HelpCommand.Default.TryRun(args, out exitCode)`. The `help` command
 so `Context.Create` would treat it as a test-bench name; when the help command answers, `Main` sets
 `Environment.ExitCode` to its exit code and returns without creating a `Context` (see *Help
 Command* in the system design). Otherwise `Main` creates a `Context` from `args`, delegates to
-`Run`, then assigns `context.ExitCode` to `Environment.ExitCode`. Catches
-`InvalidOperationException` to print a red error message and exit with code 1. Catches all other
+`Run`, then assigns `context.ExitCode` to `Environment.ExitCode`. Catches expected failures
+(`IsExpectedError`) to print a red `Error: {message}` line and set exit code 1. Catches all other
 exceptions to print the full exception text in red and re-throw so the runtime records the
 unhandled exception.
 
@@ -49,8 +49,15 @@ Dispatches in this order:
 6. Otherwise — calls `SimulatorFactory.Get`, `Options.Parse`, `TestResults.Execute`,
    `results.PrintSummary`, and optionally `results.SaveResults`. If `context.ExitZero` is
    false and `results.Fails` is non-empty, `context.WriteError(null)` is called to record a
-   failure and cause `context.ExitCode` to return non-zero. Catches
-   `InvalidOperationException` and generic exceptions, writing them as errors.
+   failure and cause `context.ExitCode` to return non-zero. Catches expected failures
+   (`IsExpectedError`) as `Error: {message}` and other exceptions as their full text.
+
+**IsExpectedError**: Classifies an exception as an expected failure.
+
+- *Returns*: `true` for `ArgumentException`, `InvalidOperationException`, `FormatException`,
+  `InvalidDataException`, and the file write failures of `PathHelpers.IsFileWriteError`
+  (`IOException` and its subclasses, `UnauthorizedAccessException`, `NotSupportedException`).
+  Malformed configuration YAML already arrives as `InvalidOperationException` from `ConfigDocument`.
 
 The `[tests]` positional argument — any bare command-line tokens not preceded by a flag, or
 any tokens after `--` — is accumulated by `Context.Create` into `Context.CustomTests`. When
@@ -72,16 +79,18 @@ the pointer to the help command.
 
 ### Error Handling
 
-`Main` catches `InvalidOperationException` (expected operational errors such as missing simulator)
-and writes a red error line before exiting with code 1. It catches all other exceptions, writes the
-full exception text in red, and re-throws so the .NET runtime records the unhandled exception.
+`Main` catches expected failures (`IsExpectedError`: argument, operation, file-system,
+malformed-path, and bad-data errors, such as a missing simulator or a log file that cannot be opened)
+and writes a red `Error: {message}` line, setting exit code 1 without a stack trace. It catches all
+other exceptions, writes the full exception text in red, and re-throws so the .NET runtime records the
+unhandled exception.
 
-`Run` catches `InvalidOperationException` from the test execution path and reports the message via
-`context.WriteError`. It also catches generic `Exception` and writes the full exception text as an
-error. Within the test execution path, `results.SaveResults(context.ResultsFile)` is wrapped in its
-own inner `try/catch`: if saving results throws an `Exception`, the error message is written to the
-context via `context.WriteError` and execution continues — the results-save failure does not
-propagate to the outer exception handlers.
+`Run` catches expected failures from the test execution path (for example a missing configuration file) and reports
+`Error: {message}` via `context.WriteError`. It also catches any other `Exception` and writes the full exception text as
+an error. Within the test execution path, `results.SaveResults(context.ResultsFile)` is wrapped in its own inner
+`try/catch`: if saving results throws an `Exception`, the error message is written to the context via
+`context.WriteError` and execution continues — the results-save failure does not propagate to the outer exception
+handlers.
 
 ### Dependencies
 
@@ -92,6 +101,7 @@ propagate to the outer exception handlers.
 - **SimulatorFactory** — resolves the named simulator instance.
 - **TestResults** — executes the VHDL tests and serializes results.
 - **Validation** — runs the self-validation tests when `--validate` is specified.
+- **PathHelpers** — classifies file write failures for `IsExpectedError`.
 
 ### Callers
 

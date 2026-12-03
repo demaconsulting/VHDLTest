@@ -28,6 +28,7 @@ namespace DEMAConsulting.VHDLTest.Tests.Simulators;
 /// <summary>
 /// Tests for the <see cref="Simulator"/> base class.
 /// </summary>
+[Collection("ConsoleTests")]
 public class SimulatorTests
 {
     /// <summary>

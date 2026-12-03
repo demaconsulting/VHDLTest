@@ -47,6 +47,7 @@ sections:
               - SelfTest_Validate_MockSimulator_IncludesOSVersionInReport
             children:
               - VHDLTest-SelfTest-Validation-SystemInfo
+              - VHDLTest-SelfTest-Validation-TableWidth
 
           - id: VHDLTest-SelfTest-InvalidSimulator-ExitCode
             title: VHDLTest shall exit with a non-zero code when given an unrecognized simulator name.

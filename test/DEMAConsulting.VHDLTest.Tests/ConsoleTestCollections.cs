@@ -21,12 +21,14 @@
 namespace DEMAConsulting.VHDLTest.Tests;
 
 /// <summary>
-///     Marks test classes that temporarily replace <see cref="Console.Out"/> or
-///     <see cref="Console.Error"/>, or set <see cref="Environment.ExitCode"/>, so that xUnit runs
-///     them with parallelization disabled.
+///     Marks test classes that write to or replace <see cref="Console.Out"/> or
+///     <see cref="Console.Error"/>, set <see cref="Environment.ExitCode"/>, read or change the current
+///     directory or environment variables, or use fixed relative file paths, so that xUnit runs them
+///     with parallelization disabled.
 /// </summary>
 /// <remarks>
-///     The console writers and the process exit code are process-global mutable state.
+///     The console writers, the process exit code, the current directory, and the environment
+///     variables are process-global mutable state, and this is the one collection for all of them.
 ///     Collections with parallelization disabled run only after all parallel collections have
 ///     finished, so a temporary replacement cannot capture or lose output from unrelated tests
 ///     running concurrently.

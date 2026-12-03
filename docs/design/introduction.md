@@ -21,11 +21,14 @@ Local items:
 
 - **VHDLTest**: system, subsystem, and unit design.
 
-OTS items:
+Runtime OTS items:
 
 - **YamlDotNet**: integration and usage design.
 - **DemaConsulting.TestResults**: integration and usage design.
 - **DemaConsulting.HelpCards**: integration and usage design.
+
+OTS tools:
+
 - **xUnit**: integration and usage design.
 - **DemaConsulting.ReqStream**: integration and usage design.
 - **DemaConsulting.BuildMark**: integration and usage design.
@@ -38,6 +41,10 @@ OTS items:
 - **DemaConsulting.SarifMark**: integration and usage design.
 - **DemaConsulting.SonarMark**: integration and usage design.
 - **dotnet-sonarscanner**: integration and usage design.
+- **DemaConsulting.CanvasNet.Tool**: integration and usage design.
+- **DemaConsulting.YamlLint.Tool**: integration and usage design.
+- **DemaConsulting.TextLint.Tool**: integration and usage design.
+- **DemaConsulting.LintMark**: integration and usage design.
 
 The following topics are out of scope:
 
@@ -51,7 +58,10 @@ The following topics are out of scope:
 The software structure is modeled in SysML2 under `docs/sysml2/` and rendered to the
 diagram below by SysML2Tools as part of the build pipeline. AI agents should query the
 SysML2 model directly (see the `sysml2tools-query` skill) rather than parsing this
-diagram or hand-maintained prose.
+diagram or hand-maintained prose. The system captures the shipped runtime composition only: its
+subsystems, units, and the runtime OTS libraries (`docs/sysml2/model/ots.sysml`). The OTS tools
+listed in Scope above never ship; they are parts of the `Toolchain` in
+`docs/sysml2/model/tools.sysml`, drawn in the OTS design.
 
 ![Software Structure](SoftwareStructureView.svg)
 
@@ -110,8 +120,10 @@ src/DEMAConsulting.VHDLTest/
 ├── Results/
 │   ├── TestResult.cs           — individual test result
 │   └── TestResults.cs          — collection of test results
-└── SelfTest/
-    └── Validation.cs           — self-validation test runner
+├── SelfTest/
+│   └── Validation.cs           — self-validation test runner
+└── Utilities/
+    └── PathHelpers.cs          — output folder creation and file write failure classification
 ```
 
 The design documentation mirrors this under `docs/design/vhdltest/`. The test project,
@@ -136,6 +148,7 @@ OTS items have integration/usage design documentation parallel to system folders
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
+- OTS tools use the same paths under an `ots/tools/` subfolder
 
 Review-sets: defined in `.reviewmark.yaml`
 
