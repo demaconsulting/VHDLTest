@@ -22,6 +22,8 @@ sections:
                   Deserializing the YAML configuration into a typed object ensures configuration
                   values are validated at load time and provides a clear interface for downstream
                   code to access test parameters.
+                children:
+                  - VHDLTest-OTS-YamlDotNet
                 tests:
                   - ConfigDocument_ReadFile_ValidFile_ReadsSuccessfully
 

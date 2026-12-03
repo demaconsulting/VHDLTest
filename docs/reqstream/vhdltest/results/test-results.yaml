@@ -58,6 +58,8 @@ sections:
                   TRX is the standard test results format for .NET and Microsoft tooling. Saving
                   results in TRX format enables integration with Visual Studio, Azure DevOps, and
                   other .NET-ecosystem CI/CD tools.
+                children:
+                  - VHDLTest-OTS-TestResults
                 tests:
                   - TestResults_SaveResults_WithTrxExtension_CreatesTrxFile
                   - TestResults_SaveToTrx_WithTestResults_CreatesTrxFile
@@ -69,6 +71,8 @@ sections:
                   JUnit XML is the de-facto standard test results format for CI/CD systems such as
                   Jenkins, GitLab CI, and GitHub Actions. Saving results in JUnit XML format enables
                   broad CI/CD integration.
+                children:
+                  - VHDLTest-OTS-TestResults-JUnit
                 tests:
                   - TestResults_SaveResults_WithXmlExtension_CreatesJUnitFile
                   - TestResults_SaveResults_WithFailedTest_CreatesJUnitFileWithFailure
