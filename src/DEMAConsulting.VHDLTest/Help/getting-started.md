@@ -82,7 +82,8 @@ compiles the VHDL files that a configuration file lists, runs each test bench,
 and exits 1 when a bench fails.
 
 1. Install it in your repository as a local tool (needs the .NET 10 SDK or
-   later). A local tool runs as `dotnet {{tool}}`, as in every command below:
+   later). A local tool runs as `dotnet {{tool}}`, as in the commands of these
+   steps:
 
    ```shell
    dotnet new tool-manifest
@@ -118,8 +119,9 @@ and exits 1 when a bench fails.
    run `dotnet {{tool}}`. A failing bench exits 1 and fails the step. On Windows
    runners, GHDL needs MSYS2 set up first.
 
-The other topics write commands as `{{tool}} ...`, the global form; with a local
-tool, start them with `dotnet {{tool}}`. Print any topic with
+The other topics, and the version, validate, first-run, real-run, and topic
+examples of this card, write commands in the global form `{{tool}} ...`; with a
+local tool, start them with `dotnet {{tool}}`. Print any topic with
 `dotnet {{tool}} help TOPIC`, find one with `dotnet {{tool}} help --search WORDS`,
 and add --json to get any help answer as JSON ([[#topic]]).
 
