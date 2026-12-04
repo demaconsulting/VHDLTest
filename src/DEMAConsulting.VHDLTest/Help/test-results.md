@@ -46,31 +46,38 @@ examples:
     exit: 1
     expect: 'Error: Failed to write results file'
 ---
-**Console.** For each bench the tool prints `Starting <bench>`, the
-error, warning, and note lines of the simulator, and then
-`Passed <bench> (<n> seconds)` or `Failed <bench> (<n> seconds)`.
-A summary at the end repeats these lines and counts them, as in
-`Passed 2 of 4 tests` and `Failed 2 of 4 tests`. The exit code is 1
-when a bench failed, unless `--exit-0` is given.
+--results FILE saves the outcome of every bench in a file that the test-report
+tasks of CI systems read. The extension chooses the format: .xml writes JUnit
+XML, and any other extension writes a Visual Studio TRX file ([[#trx]],
+[[#junit]]):
 
-**Results file.** `--results <file>` also saves the outcome of every
-bench, as [[#trx]] shows. The extension chooses the format: `.xml`
-writes JUnit XML ([[#junit]]), and any other extension writes a Visual
-Studio TRX file. Both are read by the test-report tasks of CI systems.
+```shell
+{{tool}} --config tests.yaml --simulator mock --results results.trx
+{{tool}} --config tests.yaml --simulator mock --results results.xml
+```
 
-Each bench is one test result, named after the bench (also its class
-name), with its outcome, start time, duration, and the full simulator
-output. A failed bench also carries its error lines as the error
-message.
+## Console
 
-**When it is written.** The file is written after all benches ran,
-also when some failed. It is not written when the build fails, because
-no bench ran. A missing folder of the file is created
-([[#missing-folder]]). When the folder cannot be created or the file
-cannot be written, the tool prints
-`Error: Failed to write results file: ...` and exits 1
-([[#blocked-folder]]). An existing file is replaced.
+For each bench the tool prints `Starting BENCH`, the error, warning, and note
+lines of the simulator, and then `Passed BENCH (N seconds)` or
+`Failed BENCH (N seconds)`. A summary at the end repeats these lines and counts
+them, as in `Passed 2 of 4 tests` and `Failed 2 of 4 tests`. The exit code is 1
+when a bench failed, unless --exit-0 is given.
 
-**In CI.** With `--exit-0` the step stays green while the results file
-records the failures, so a test-report task can show them
-([[#keep-going]]). Without it, a failing bench fails the step.
+## Results file
+
+Each bench is one test result, named after the bench (also its class name), with
+its outcome, start time, duration, and the full simulator output. A failed bench
+also carries its error lines as the error message.
+
+The file is written after all benches ran, also when some failed. It is not
+written when the build fails, because no bench ran. A missing folder of the file
+is created ([[#missing-folder]]). When the folder cannot be created or the file
+cannot be written, the tool prints `Error: Failed to write results file: ...`
+and exits 1 ([[#blocked-folder]]). An existing file is replaced.
+
+## In CI
+
+With --exit-0 the step stays green while the results file records the failures,
+so a test-report task can show them ([[#keep-going]]). Without it, a failing
+bench fails the step.

@@ -77,43 +77,70 @@ examples:
     content: '{{tool}} help command-line'
     expect: '--simulator'
 ---
-{{tool}} {{version}} is a .NET tool.
-It compiles the VHDL files that a configuration file lists, runs each
-test bench with a simulator, and exits 1 when a bench fails. It writes
-the files that options name, the simulator files in a `VHDLTest.out`
-folder beside the configuration file, and, during `--validate`, a
-`validation.tmp` folder that it removes afterwards. Some simulators
-also leave files beside the configuration file; [[configuration]] lists
-them and the `.gitignore` entries to add.
+{{tool}} runs VHDL test benches with a simulator and reports which passed. It
+compiles the VHDL files that a configuration file lists, runs each test bench,
+and exits 1 when a bench fails.
 
-1. **Install it.** The tool needs the .NET 10 SDK or later. For a
-   repository or CI, install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. For one machine, install it globally and run it
-   as `{{tool}}`:
+1. Install it in your repository as a local tool (needs the .NET 10 SDK or
+   later). A local tool runs as `dotnet {{tool}}`, as in the commands of these
+   steps:
 
-   ```bash
-   dotnet tool install -g DemaConsulting.VHDLTest
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.VHDLTest
    ```
 
-2. **Install a simulator.** {{tool}} drives GHDL, NVC, ModelSim,
-   QuestaSim, Vivado, or Active-HDL; it does not include one. See
-   [[simulators]].
-3. **Check it.** The command that [[#version]] prints shows the version.
-   The command from [[#validate]] runs the built-in self-tests with the
-   mock simulator, which needs no installation; see [[self-validation]].
-4. **Write a configuration.** A YAML file lists the VHDL files and the
-   test benches; see [[configuration]], which has a complete sample.
-   The command from [[#first-run]] runs that sample with the mock
-   simulator: two benches pass and two fail, so it exits 1. With a real
-   simulator installed, run it as [[#real-run]] shows.
-5. **Run it in CI.** In GitHub Actions, copy the steps that
-   [[#ci-steps]] prints. They set up .NET 10 with
-   `actions/setup-dotnet`, install GHDL, run `dotnet tool restore`,
-   and then run `dotnet {{tool}}`. A failing bench exits 1 and fails
-   the step. On Windows runners, GHDL needs MSYS2 set up first.
+2. Install a simulator: GHDL, NVC, ModelSim, QuestaSim, Vivado, or Active-HDL.
+   {{tool}} drives one that is installed; it does not include one (more in
+   [[simulators]]).
 
-Print any help topic with `{{tool}} help <topic>`, as in the command that
-[[#topic]] prints. Add `--search <words>` to find a topic, and `--json` to
-get any help answer as JSON.
+3. Check it. The first command prints the version. The second runs the
+   built-in self-tests with the mock simulator, which needs no installation
+   (more in [[self-validation]]):
+
+   ```shell
+   dotnet {{tool}} --version
+   dotnet {{tool}} --validate --simulator mock
+   ```
+
+4. Write a configuration file, tests.yaml, that lists the VHDL files and the
+   test benches (full file: [[configuration#tests]]). Run it with the mock
+   simulator first: two of the sample benches pass and two fail, so it exits 1.
+   With a real simulator installed, run it with that simulator and save the
+   results (more in [[test-results]]):
+
+   ```shell
+   dotnet {{tool}} --config tests.yaml --simulator mock
+   dotnet {{tool}} --config tests.yaml --simulator ghdl --results test-results.trx
+   ```
+
+5. Run it in CI (GitHub Actions steps: [[#ci-steps]]). The steps set up .NET 10
+   with actions/setup-dotnet, install GHDL, run `dotnet tool restore`, and then
+   run `dotnet {{tool}}`. A failing bench exits 1 and fails the step. On Windows
+   runners, GHDL needs MSYS2 set up first.
+
+The other topics, and the version, validate, first-run, real-run, and topic
+examples of this card, write commands in the global form `{{tool}} ...`; with a
+local tool, start them with `dotnet {{tool}}`. Print any topic with
+`dotnet {{tool}} help TOPIC`, find one with `dotnet {{tool}} help --search WORDS`,
+and add --json to get any help answer as JSON ([[#topic]]).
+
+## Install details
+
+Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already exists,
+and commit that file. For one machine, install the tool globally and run it as
+{{tool}}, without the `dotnet` prefix:
+
+```shell
+dotnet tool install -g DemaConsulting.VHDLTest
+```
+
+## Files it writes
+
+{{tool}} writes the files that options name, the simulator files in a
+VHDLTest.out folder beside the configuration file, and, during --validate, a
+validation.tmp folder that it removes afterwards. Some simulators also leave
+files beside the configuration file (the list and the .gitignore entries to
+add: [[configuration]]).
+
+This help describes {{tool}} {{version}}.
