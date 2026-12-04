@@ -57,46 +57,41 @@ examples:
     exit: 2
     expect: "Unknown help card 'no-such-topic'"
 ---
-**Exit codes.**
+Find the message you see, then apply the fix after it. Errors are printed in red
+as `Error: ...`.
 
-| Code | Meaning |
-| --- | --- |
-| 0 | Success, or failing benches with `--exit-0`. |
-| 1 | An error, a failing bench, or a failed self-test. |
-| 2 | A wrong `help` argument or an unknown help topic. |
+## Common messages
 
-Errors are printed in red as `Error: ...`. Errors in the arguments are
-found before the run starts: they are always printed, even with
-`--silent`, and never reach the `--log` file. Other errors are hidden by
-`--silent`, still exit 1, and are written to the log file.
+- `Missing arguments`: A test run needs --config FILE ([[#no-config]]).
+- `Unsupported option`: Check the spelling against [[command-line]].
+- `Missing ... name` or `Missing depth argument`: The option needs a value after it.
+- `Invalid value ... for option '--depth'`: Use a whole number of 1 or more ([[#bad-depth]]).
+- `Could not find file`: The configuration file does not exist ([[#missing-file]]).
+- `Configuration document FILE is invalid`: The file is not valid YAML or has a key other
+  than `files` and `tests`, such as `test:` ([[#bad-config]], more in [[configuration]]).
+- `Simulator not found`: The name is unknown, or no simulator is installed
+  ([[#unknown-simulator]], more in [[simulators]]).
+- `NAME Simulator not available`: The named simulator is not on PATH and its folder
+  variable is not set.
+- `Build Failed`: A file did not compile, so no bench ran. Run again with --verbose to see
+  every compiler line and command.
+- `Failed to write results file`: The folder of --results cannot be created (a file has its
+  name) or the file is locked.
+- `Failed to open log file`: The same for the --log file. It is found before the run
+  starts, so it is always printed.
+- `Failed BENCH`: The bench reported an error or failure, or the simulator exited with an
+  error. The red lines above it show why.
+- `Unknown help card`: The topic does not exist. The message lists the topics
+  ([[#unknown-topic]]).
 
-**Common messages.**
+A missing folder of the --log or --results file is created.
 
-- `Missing arguments`: a test run needs `--config <file>`
-  ([[#no-config]]).
-- `Unsupported option`: check the spelling against [[command-line]].
-- `Missing ... name` or `Missing depth argument`: the option needs a
-  value after it.
-- `Invalid value ... for option '--depth'`: use a whole number of 1 or
-  more ([[#bad-depth]]).
-- `Could not find file`: the configuration file does not exist
-  ([[#missing-file]]).
-- `Configuration document <file> is invalid`: the file is not valid
-  YAML or has a key other than `files` and `tests`, such as `test:`
-  ([[#bad-config]]); see [[configuration]].
-- `Simulator not found`: the name is unknown, or no simulator is
-  installed ([[#unknown-simulator]]); see [[simulators]].
-- `<Name> Simulator not available`: the named simulator is not on
-  `PATH` and its folder variable is not set.
-- `Build Failed`: a file did not compile, so no bench ran. Run again
-  with `--verbose` to see every compiler line and command.
-- `Failed to write results file`: the folder of `--results` cannot be
-  created (a file has its name) or the file is locked.
-- `Failed to open log file`: the same for the `--log` file. It is found
-  before the run starts, so it is always printed.
-- `Failed <bench>`: the bench reported an error or failure, or the
-  simulator exited with an error. The red lines above it show why.
-- `Unknown help card`: the topic does not exist. The message lists the
-  topics ([[#unknown-topic]]).
+## Exit codes
 
-A missing folder of the `--log` or `--results` file is created.
+- 0: Success, or failing benches with --exit-0.
+- 1: An error, a failing bench, or a failed self-test.
+- 2: A wrong `help` argument or an unknown help topic.
+
+Errors in the arguments are found before the run starts: they are always
+printed, even with --silent, and never reach the --log file. Other errors are
+hidden by --silent, still exit 1, and are written to the log file.

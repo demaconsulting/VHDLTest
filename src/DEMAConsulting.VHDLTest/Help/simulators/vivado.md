@@ -22,26 +22,37 @@ examples:
     content: |
       export VHDLTEST_VIVADO_PATH=/opt/Xilinx/Vivado/2024.2/bin
 ---
-Vivado is the FPGA design suite of AMD (formerly Xilinx); its simulator,
-XSim, runs from the `xvhdl` and `xelab` programs. Select it with
-`--simulator vivado` ([[#run]]).
+Vivado is the FPGA design suite of AMD (formerly Xilinx); its simulator, XSim,
+runs from the `xvhdl` and `xelab` programs. Select it with --simulator vivado
+([[#run]]):
 
-**Finding it.** The tool looks for `vivado` in the folder in
-`VHDLTEST_VIVADO_PATH` ([[#set-path]]), or else on `PATH`.
-It runs `xvhdl` and `xelab` from that same folder.
+```shell
+{{tool}} --config tests.yaml --simulator vivado --results results.trx
+```
 
-**Commands.** The tool writes the argument file `compile.do` to
-`VHDLTest.out/Vivado` below the folder of the configuration file and
-runs `xvhdl -file compile.do` there, which compiles each file as
-VHDL-2008 into the library `work`. For each bench it writes `test.do`
-and runs `xelab -file test.do`, which elaborates the bench and runs it
-to the end (`-standalone -runall`).
+## Finding it
 
-**Results.** While compiling, `Error:` lines are errors. While running
-a bench, `Error:` and `Failure:` lines are errors, `Warning:` lines are
-warnings, and `Note:` lines are notes.
+The tool looks for `vivado` in the folder in `VHDLTEST_VIVADO_PATH`
+([[#set-path]]), or else on PATH. It runs `xvhdl` and `xelab` from that same
+folder.
 
-**Needs.** An installed Vivado; the folder of `vivado` must also hold
-`xvhdl` and `xelab`. The argument files name each file as `../../<path>`
-from `VHDLTest.out/Vivado`, so the paths in the configuration file must
-be relative to that file, not absolute.
+## Commands
+
+The tool writes the argument file compile.do to VHDLTest.out/Vivado below the
+folder of the configuration file and runs `xvhdl -file compile.do` there, which
+compiles each file as VHDL-2008 into the library `work`. For each bench it
+writes test.do and runs `xelab -file test.do`, which elaborates the bench and
+runs it to the end (`-standalone -runall`).
+
+## Results
+
+While compiling, `Error:` lines are errors. While running a bench, `Error:` and
+`Failure:` lines are errors, `Warning:` lines are warnings, and `Note:` lines
+are notes.
+
+## Needs
+
+An installed Vivado; the folder of `vivado` must also hold `xvhdl` and `xelab`.
+The argument files name each file as `../../PATH` from VHDLTest.out/Vivado, so
+the paths in the configuration file must be relative to that file, not
+absolute.

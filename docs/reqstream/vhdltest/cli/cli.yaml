@@ -45,3 +45,4 @@ sections:
               - VHDLTest-Cli-HelpCommand-HelpVerb
               - VHDLTest-Cli-HelpCommand-ValidCards
               - VHDLTest-Cli-HelpCommand-LineWidth
+              - VHDLTest-Cli-HelpCommand-TerminalWidth
