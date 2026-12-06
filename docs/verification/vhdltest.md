@@ -55,10 +55,9 @@ This scenario is tested by `IntegrationTest_HelpQuestionFlag_DisplaysUsageAndRet
 usage information and returns exit code 0.
 This scenario is tested by `IntegrationTest_HelpLongFlag_DisplaysUsageAndReturnsSuccess`.
 
-**HelpTopics_HelpVerb_ListsTopics**: Verifies that `vhdltest help` lists the command of every
-help topic, returns exit code 0, and prints no banner, confirming that the built-in help is
-answered before the options are parsed.
-This scenario is tested by `VHDLTest_HelpTopics_HelpVerb_ListsTopics`.
+**HelpTopics_HelpVerb_ListsTopics**: Verifies that `vhdltest help` prints the `Help topics` header and lists every help
+topic id with its description, returns exit code 0, and prints no banner, confirming that the built-in help is answered
+before the options are parsed. This scenario is tested by `VHDLTest_HelpTopics_HelpVerb_ListsTopics`.
 
 **HelpTopics_UnknownTopic_ReturnsUsageError**: Verifies that `vhdltest help no-such-topic`
 returns exit code 2 and names the unknown topic, so scripts can tell a mistyped topic from a

@@ -63,10 +63,10 @@ text ends with the footer that points to the help command, confirming the help d
 produces visible output.
 This scenario is tested by `Program_Run_WithHelpFlag_DisplaysHelp`.
 
-**Main_WithHelpVerb_PrintsHelpIndex**: Verifies that calling `Program.Main` with `help` prints
-the help topic index to the console without the banner and sets `Environment.ExitCode` to 0,
-confirming that the help command is answered before the options are parsed.
-This scenario is tested by `Program_Main_WithHelpVerb_PrintsHelpIndex`.
+**Main_WithHelpVerb_PrintsHelpIndex**: Verifies that calling `Program.Main` with `help` prints the help topic index (the
+`Help topics` header and one row per topic id) to the console without the banner and sets `Environment.ExitCode` to 0,
+confirming that the help command is answered before the options are parsed. This scenario is tested by
+`Program_Main_WithHelpVerb_PrintsHelpIndex`.
 
 **Run_WithValidateFlag_DispatchesToValidation**: Verifies that calling `Program.Run`
 without a config file argument and with the `--validate` flag completes with
