@@ -62,7 +62,7 @@ Iterates through `args` using an enumerator and switches on each token to set bo
 read the following token as a value argument. The following tokens are accepted:
 
 | Property set | Accepted tokens | Notes |
-| --- | --- | --- |
+| ----------------- | ------------------------------------------- | ------------------------------------------ |
 | `Version` | `-v`, `--version` | Sets `Version = true` |
 | `Help` | `-h`, `-?`, `--help` | Sets `Help = true` |
 | `Silent` | `--silent` | Sets `Silent = true` |
