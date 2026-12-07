@@ -907,11 +907,12 @@ public partial class IntegrationTests
             "DEMAConsulting.VHDLTest.dll",
             "help");
 
-        // Assert: every topic is listed with its command, without the banner
+        // Assert: the index header and every topic id with its description are listed, without the banner
         Assert.Equal(0, exitCode);
+        Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output);
+            Assert.Matches($@"(?m)^{System.Text.RegularExpressions.Regex.Escape(topic)}\s+\S", output);
         }
 
         Assert.DoesNotContain("VHDL Test Bench Runner", output);

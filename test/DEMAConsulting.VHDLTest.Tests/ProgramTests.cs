@@ -203,7 +203,11 @@ public class ProgramTests
             // Assert: the topic index is printed without the banner, and the exit code is success
             var output = outWriter.ToString();
             Assert.Equal(0, Environment.ExitCode);
-            Assert.Contains($"{HelpCommand.ToolName} help {HelpCommand.RootCardIds[0]}", output);
+            Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
+            foreach (var topic in HelpCommand.RootCardIds)
+            {
+                Assert.Matches($@"(?m)^{System.Text.RegularExpressions.Regex.Escape(topic)}\s+\S", output);
+            }
             Assert.DoesNotContain("VHDL Test Bench Runner", output);
         }
         finally
