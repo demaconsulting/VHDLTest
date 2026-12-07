@@ -35,7 +35,7 @@ are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`:
 ![OTS Tools](ToolchainView.svg)
 
 | Item | Purpose |
-| --- | --- |
+| ---- | ------- |
 | xUnit | Unit test execution framework |
 | dotnet-sonarscanner | Static analysis and SonarCloud publishing |
 | DemaConsulting.ReqStream | Requirements traceability enforcement |

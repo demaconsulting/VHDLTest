@@ -14,7 +14,7 @@ implementations and the output-processing pipeline.
 #### Data Model
 
 | Field | Type | Description |
-| --- | --- | --- |
+| ----- | -------- | ------------------------------------------------------------------------------------------------- |
 | `_rules` | `RunLineRule[]` | Defensive copy of the constructor's rule array (see field details below). |
 | `_invoker` | `IProcessInvoker` | Injected invoker; defaults to `ProcessInvoker.Instance` when null. |
 

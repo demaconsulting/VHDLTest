@@ -17,7 +17,7 @@ VHDLTest verifies OTS software items through two complementary approaches:
 ## OTS Items
 
 | Item | Type | Verification Approach |
-| --- | --- | --- |
+| ---- | ---- | --------------------- |
 | YamlDotNet | Runtime | Integration tests via ConfigDocument |
 | DemaConsulting.TestResults | Runtime | Unit and integration tests via TestResults |
 | DemaConsulting.HelpCards | Runtime | Unit and integration tests via HelpCommand |

@@ -13,7 +13,7 @@ and result serialization.
 #### Data Model
 
 | Property | Type | Description |
-| --- | --- | --- |
+| ---------- | ----------------------------- | ---------------------------------------------------------------------- |
 | `Summary` | `RunLineType` | Highest-severity line type; at least `Error` if ExitCode is non-zero. |
 | `Start` | `DateTime` | Timestamp recorded before `RunProgram.Run` is called. |
 | `Duration` | `double` | Elapsed time in seconds between `Start` and process exit. |
