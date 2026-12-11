@@ -336,18 +336,9 @@ public class RunProcessor
         // PATHEXT-qualified variant (default .COM;.EXE;.BAT;.CMD when PATHEXT is not set) — an
         // extensionless file literally named basePath is never treated as an executable match by
         // cmd.exe, even if one happens to exist on disk, so it must not be accepted here either.
-        foreach (var ext in extensions)
-        {
-            var candidate = basePath + ext;
-            if (File.Exists(candidate))
-            {
-                resolved = candidate;
-                return true;
-            }
-        }
-
-        resolved = basePath;
-        return false;
+        var match = extensions.Select(ext => basePath + ext).FirstOrDefault(File.Exists);
+        resolved = match ?? basePath;
+        return match is not null;
     }
 
     /// <summary>

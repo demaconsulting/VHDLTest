@@ -657,7 +657,7 @@ public class ContextTests
     public void Context_Write_NonSilentMode_WritesToConsole()
     {
         // Arrange: redirect standard output to capture console writes
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -683,7 +683,7 @@ public class ContextTests
     public void Context_WriteLine_NonSilentMode_WritesToConsole()
     {
         // Arrange: redirect standard output to capture console writes
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -709,7 +709,7 @@ public class ContextTests
     public void Context_WriteError_NonSilentMode_WritesToConsole()
     {
         // Arrange: redirect standard output to capture console writes
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -785,7 +785,7 @@ public class ContextTests
     public void Context_Write_SilentMode_SuppressesConsole()
     {
         // Arrange: redirect standard output to capture any console writes; enable silent mode
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -811,7 +811,7 @@ public class ContextTests
     public void Context_WriteLine_SilentMode_SuppressesConsole()
     {
         // Arrange: redirect standard output to capture any console writes; enable silent mode
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -837,7 +837,7 @@ public class ContextTests
     public void Context_WriteError_SilentMode_SuppressesConsole()
     {
         // Arrange: redirect standard output to capture any console writes; enable silent mode
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -955,7 +955,7 @@ public class ContextTests
     public void Context_WriteVerboseLine_NonSilentVerboseMode_WritesToConsole()
     {
         // Arrange: redirect standard output to capture console writes
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
@@ -981,7 +981,7 @@ public class ContextTests
     public void Context_WriteVerboseLine_SilentVerboseMode_SuppressesConsole()
     {
         // Arrange: redirect stdout; enable both verbose and silent
-        var writer = new StringWriter();
+        using var writer = new StringWriter();
         var original = Console.Out;
         Console.SetOut(writer);
         try
