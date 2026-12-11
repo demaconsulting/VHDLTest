@@ -441,7 +441,7 @@ jobs:
           echo "Capturing tool versions..."
           # Create appropriate job ID for the test job
           OS_SHORT=$(echo "${{ matrix.os }}" | sed 's/-latest//')
-          DOTNET_SHORT=$(echo "${{ matrix.dotnet }}" | sed 's/\.x$//')
+          DOTNET_SHORT=$(echo "${{ matrix.dotnet-version }}" | sed 's/\.x$//')
           SIMULATOR="ghdl"
           JOB_ID="int-${SIMULATOR}-${OS_SHORT}-${DOTNET_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
@@ -596,7 +596,7 @@ jobs:
           echo "Capturing tool versions..."
           # Create appropriate job ID for the test job
           OS_SHORT=$(echo "${{ matrix.os }}" | sed 's/-latest//')
-          DOTNET_SHORT=$(echo "${{ matrix.dotnet }}" | sed 's/\.x$//')
+          DOTNET_SHORT=$(echo "${{ matrix.dotnet-version }}" | sed 's/\.x$//')
           SIMULATOR="nvc"
           JOB_ID="int-${SIMULATOR}-${OS_SHORT}-${DOTNET_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
