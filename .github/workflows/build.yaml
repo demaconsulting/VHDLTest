@@ -332,7 +332,8 @@ jobs:
         with:
           category: "/language:csharp"
           output: artifacts
-          upload: false
+          # Dependabot runs have a read-only token and cannot upload SARIF results
+          upload: ${{ github.actor == 'dependabot[bot]' && 'never' || 'always' }}
 
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
@@ -390,6 +391,20 @@ jobs:
           msystem: MINGW64
           update: true
 
+      # Workaround for https://github.com/actions/runner-images/issues/15504
+      # (`unzip` missing from Git Bash on windows-latest): setup-ghdl runs `unzip` in
+      # Git Bash on Windows, so provide it via the built-in Windows tar, which extracts zip archives.
+      # Remove once the runner image or setup-ghdl no longer needs it.
+      - name: Provide unzip for setup-ghdl
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          SHIM_DIR="${RUNNER_TEMP}/unzip-shim"
+          mkdir -p "${SHIM_DIR}"
+          printf '#!/bin/sh\nexec /c/Windows/System32/tar.exe -xf "$@"\n' > "${SHIM_DIR}/unzip"
+          chmod +x "${SHIM_DIR}/unzip"
+          cygpath -w "${SHIM_DIR}" >> "${GITHUB_PATH}"
+
       - uses: ghdl/setup-ghdl@v1
         with:
           backend: ${{ matrix.os == 'macos-latest' && 'llvm' || 'mcode' }}
@@ -441,7 +456,7 @@ jobs:
           echo "Capturing tool versions..."
           # Create appropriate job ID for the test job
           OS_SHORT=$(echo "${{ matrix.os }}" | sed 's/-latest//')
-          DOTNET_SHORT=$(echo "${{ matrix.dotnet }}" | sed 's/\.x$//')
+          DOTNET_SHORT=$(echo "${{ matrix.dotnet-version }}" | sed 's/\.x$//')
           SIMULATOR="ghdl"
           JOB_ID="int-${SIMULATOR}-${OS_SHORT}-${DOTNET_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
@@ -596,7 +611,7 @@ jobs:
           echo "Capturing tool versions..."
           # Create appropriate job ID for the test job
           OS_SHORT=$(echo "${{ matrix.os }}" | sed 's/-latest//')
-          DOTNET_SHORT=$(echo "${{ matrix.dotnet }}" | sed 's/\.x$//')
+          DOTNET_SHORT=$(echo "${{ matrix.dotnet-version }}" | sed 's/\.x$//')
           SIMULATOR="nvc"
           JOB_ID="int-${SIMULATOR}-${OS_SHORT}-${DOTNET_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
