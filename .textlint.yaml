@@ -81,6 +81,7 @@ words:
   - SARIF
   - sbommark
   - sboms
+  - sharpyaml
   - shopt
   - slnx
   - snupkg
@@ -102,7 +103,6 @@ words:
   - xelab
   - xsim
   - xvhdl
-  - yamldotnet
   - yamlfix
 # Exclude common build artifacts, dependencies, and vendored third-party code
 ignorePaths:

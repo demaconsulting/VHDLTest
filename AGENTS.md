@@ -7,7 +7,7 @@
   standard test results files. It supports multiple VHDL simulators including GHDL, ModelSim,
   QuestaSim, Active-HDL, NVC, and Vivado Simulator.
 - **languages**: `C#`
-- **technologies**: `.NET 10/11`, `YamlDotNet`
+- **technologies**: `.NET 10/11`, `SharpYaml`
 - **packages**: `DemaConsulting.VHDLTest` → `vhdltest`
 - **dotnet**: `net10.0;net11.0`, .NET 10 or later (`RollForward` `LatestMajor`)
 - **tests**: `xUnit v3`, `Microsoft.Testing.Platform`, `{Subsystem}/{Unit}Tests.cs`,

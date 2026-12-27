@@ -20,7 +20,7 @@ system in `docs/sysml2/model/ots.sysml`, and each unit that uses one declares a 
 
 | Item | Purpose | Used by |
 | --- | --- | --- |
-| YamlDotNet | YAML deserialization of configuration files | `ConfigDocument` |
+| SharpYaml | YAML parsing of configuration files | `ConfigDocument` |
 | DemaConsulting.TestResults | TRX and JUnit XML test results file generation | `TestResults` |
 | DemaConsulting.HelpCards | Built-in help cards and the `help` command | `HelpCommand` |
 

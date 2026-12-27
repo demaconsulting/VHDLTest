@@ -29,7 +29,7 @@ tests:
               count: 1
               text:
                 - contains: "CycloneDX"
-                - contains: "pkg:nuget/YamlDotNet@"
+                - contains: "pkg:nuget/SharpYaml@"
                 - contains: "pkg:nuget/DemaConsulting.HelpCards@"
                 - contains: "pkg:nuget/DemaConsulting.TestResults@"
             - pattern: "_manifest/spdx_2.3/manifest.spdx.json"

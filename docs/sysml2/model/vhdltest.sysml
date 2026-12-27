@@ -33,7 +33,7 @@ package VHDLTest {
         part selfTest : SelfTestSubsystem;
         part utilities : UtilitiesSubsystem;
 
-        part yamlDotNet : YamlDotNet;
+        part sharpYaml : SharpYaml;
         part demaConsultingTestResults : DemaConsultingTestResults;
         part helpCards : HelpCards;
     }
