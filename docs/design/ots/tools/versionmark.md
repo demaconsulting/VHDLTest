@@ -23,7 +23,7 @@ deployed with VHDLTest.
 
 Every CI job in `.github/workflows/build.yaml` runs `dotnet versionmark --capture`
 immediately after installing tools. The `build-docs` job runs `dotnet versionmark --publish`
-to produce `docs/build_notes/versions.md`, which is then converted to HTML and PDF. In
+to produce `docs/build_notes/generated/versions.md`, which PrintMark then compiles into the PDF. In
 `lint.ps1`, `dotnet versionmark --lint` validates the captured version data.
 
 ```bash
@@ -32,7 +32,7 @@ dotnet versionmark --capture --job-id "build-docs" \
   dotnet git printmark sarifmark sonarmark reqstream buildmark versionmark reviewmark fileassert
 
 dotnet versionmark --publish \
-  --report docs/build_notes/versions.md \
+  --report docs/build_notes/generated/versions.md \
   --report-depth 1 \
   -- "artifacts/**/versionmark-*.json"
 ```
