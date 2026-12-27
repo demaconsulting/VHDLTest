@@ -612,6 +612,12 @@ reviews:
       - docs/reqstream/ots/tools/printmark.yaml
       - docs/design/ots/tools/printmark.md
       - docs/verification/ots/tools/printmark.md
+  - id: OTS-SbomMark
+    title: Review that SbomMark Provides Required Functionality
+    paths:
+      - docs/reqstream/ots/tools/sbommark.yaml
+      - docs/design/ots/tools/sbommark.md
+      - docs/verification/ots/tools/sbommark.md
   - id: OTS-FileAssert
     title: Review that FileAssert Provides Required Functionality
     paths:

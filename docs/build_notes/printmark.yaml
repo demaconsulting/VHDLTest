@@ -14,4 +14,5 @@ parts:
       - title.txt
       - introduction.md
       - generated/build_notes.md
+      - generated/sbom.md
       - generated/versions.md

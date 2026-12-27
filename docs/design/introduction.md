@@ -36,6 +36,7 @@ OTS tools:
 - **DemaConsulting.ReviewMark**: integration and usage design.
 - **DemaConsulting.SysML2Tools**: integration and usage design.
 - **DemaConsulting.PrintMark.Tool**: integration and usage design.
+- **DemaConsulting.SbomMark**: integration and usage design.
 - **DemaConsulting.FileAssert**: integration and usage design.
 - **DemaConsulting.SarifMark**: integration and usage design.
 - **DemaConsulting.SonarMark**: integration and usage design.

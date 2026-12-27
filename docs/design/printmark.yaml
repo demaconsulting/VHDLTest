@@ -61,6 +61,7 @@ parts:
       - ots/tools/reviewmark.md
       - ots/tools/sysml2tools.md
       - ots/tools/printmark.md
+      - ots/tools/sbommark.md
       - ots/tools/fileassert.md
       - ots/tools/sonarscanner.md
       - ots/tools/yamllint.md

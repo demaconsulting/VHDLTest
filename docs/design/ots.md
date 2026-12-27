@@ -43,6 +43,7 @@ are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`:
 | DemaConsulting.VersionMark | Tool version capture |
 | DemaConsulting.ReviewMark | Formal review enforcement |
 | DemaConsulting.PrintMark.Tool | Markdown to PDF document compilation |
+| DemaConsulting.SbomMark | Package SBOM generation, verification, and reporting |
 | DemaConsulting.CanvasNet.Tool | README hero image rendering and comparison |
 | DemaConsulting.FileAssert | Document and artifact assertions in CI |
 | DemaConsulting.SarifMark | SARIF report processing |
