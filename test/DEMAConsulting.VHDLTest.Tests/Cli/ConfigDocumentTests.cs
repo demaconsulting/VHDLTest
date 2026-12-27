@@ -185,4 +185,437 @@ public class ConfigDocumentTests
             File.Delete(nullFile);
         }
     }
+
+    /// <summary>
+    /// Writes YAML text to a temporary file, runs an action on the file path, and deletes the file
+    /// </summary>
+    /// <typeparam name="T">The type of the result of the action</typeparam>
+    /// <param name="content">The YAML text to write</param>
+    /// <param name="action">The action to run on the path of the file</param>
+    /// <returns>The result of the action</returns>
+    private static T WithFile<T>(string content, Func<string, T> action)
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, content);
+            return action(file);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    /// <summary>
+    /// Reads a configuration document from YAML text
+    /// </summary>
+    /// <param name="content">The YAML text</param>
+    /// <returns>The document</returns>
+    private static ConfigDocument Read(string content) => WithFile(content, ConfigDocument.ReadFile);
+
+    /// <summary>
+    /// Reads YAML text that is not a valid configuration document and returns the exception that is thrown
+    /// </summary>
+    /// <param name="content">The YAML text</param>
+    /// <returns>The exception thrown by ReadFile</returns>
+    private static InvalidOperationException ReadInvalid(string content) =>
+        WithFile(content, file => Assert.Throws<InvalidOperationException>(() => ConfigDocument.ReadFile(file)));
+
+    /// <summary>
+    /// Test that a malformed document is reported with the name of the file and the exception of the parser
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_SyntaxError_ReportsFileAndKeepsParserException()
+    {
+        // Arrange: a flow sequence that is never closed
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, "files: [a\n");
+
+            // Act: read the file
+            var ex = Assert.Throws<InvalidOperationException>(() => ConfigDocument.ReadFile(file));
+
+            // Assert: the message names the file and the parser exception is the inner exception, with its position
+            Assert.Equal($"Configuration document {file} is invalid", ex.Message);
+            var inner = Assert.IsAssignableFrom<SharpYaml.YamlException>(ex.InnerException);
+            Assert.Equal(1, inner.Start.Line);
+            Assert.Equal(0, inner.Start.Column);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    /// <summary>
+    /// Test that a document with no content reports a null document, as the file name is part of the message
+    /// </summary>
+    /// <param name="content">The YAML text with no content</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("   \n\n")]
+    [InlineData("# only a comment\n")]
+    [InlineData("---\n")]
+    [InlineData("~\n")]
+    [InlineData("Null\n")]
+    [InlineData("--- &a\n")]
+    public void ConfigDocument_ReadFile_NoContent_ReportsNullDocument(string content)
+    {
+        // Act + Assert: the message says that the document is null
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, content);
+            var ex = Assert.Throws<InvalidOperationException>(() => ConfigDocument.ReadFile(file));
+            Assert.Equal($"Configuration document {file} is null", ex.Message);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    /// <summary>
+    /// Test that block and flow styles, quoted scalars, and an explicit document are all read
+    /// </summary>
+    /// <param name="content">The YAML text</param>
+    [Theory]
+    [InlineData("files: [a.vhd, 'b c.vhd', \"d\"]\ntests: [t]\n")]
+    [InlineData("{files: [a.vhd, 'b c.vhd', \"d\"], tests: [t]}\n")]
+    [InlineData("'files':\n  - a.vhd\n  - \"b c.vhd\"\n  - d\n\"tests\": [t]\n")]
+    [InlineData("---\n# comment\nfiles:\n- a.vhd\n- 'b c.vhd'\n- d\ntests:\n- t\n...\n")]
+    [InlineData("files: [a.vhd, 'b c.vhd', \"d\"]\r\ntests: [t]\r\n")]
+    [InlineData("? files\n: [a.vhd, 'b c.vhd', d]\n? tests\n: [t]\n")]
+    public void ConfigDocument_ReadFile_YamlStyles_AreRead(string content)
+    {
+        // Act: read the configuration
+        var config = Read(content);
+
+        // Assert: the same values whatever the style
+        Assert.Equal(["a.vhd", "b c.vhd", "d"], config.Files);
+        Assert.Equal(["t"], config.Tests);
+    }
+
+    /// <summary>
+    /// Test that scalars keep the text that was written, whatever their type would be
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_ScalarValues_KeepWrittenText()
+    {
+        // Act: numbers, booleans, a date, a block scalar, and quoted null spellings
+        var config = Read("files: [123, 0x10, 1.50, true, yes, 2001-12-14, 'null', '~', '']\ntests:\n- |\n  a\n  b\n- >\n  c\n  d\n");
+
+        // Assert: every scalar is the text as written
+        Assert.Equal(["123", "0x10", "1.50", "true", "yes", "2001-12-14", "null", "~", ""], config.Files);
+        Assert.Equal(["a\nb\n", "c d\n"], config.Tests);
+    }
+
+    /// <summary>
+    /// Test that an entry that is null stays null in the list, as it has always done
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_NullEntries_StayNull()
+    {
+        // Act: the null spellings, and an empty entry
+        var config = Read("files:\n- a\n- ~\n- null\n- Null\n- NULL\n-\n- b\n");
+
+        // Assert: each null entry keeps its position
+        Assert.Equal(7, config.Files.Length);
+        Assert.Equal("a", config.Files[0]);
+        Assert.All(config.Files.Skip(1).Take(5), Assert.Null);
+        Assert.Equal("b", config.Files[6]);
+    }
+
+    /// <summary>
+    /// Test that a key that is repeated keeps its last value, including a null
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_RepeatedKey_KeepsLastValue()
+    {
+        // Act: files repeated with a list, tests repeated with a null
+        var config = Read("files: [a]\nfiles: [b]\ntests: [c]\ntests: ~\n");
+
+        // Assert: the last value wins
+        Assert.Equal(["b"], config.Files);
+        Assert.Empty(config.Tests);
+    }
+
+    /// <summary>
+    /// Test that anchors and aliases are resolved, for a list and for a scalar
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_AnchorsAndAliases_AreResolved()
+    {
+        // Act: a list that is aliased, and a scalar that is aliased inside a list
+        var config = Read("files: &x [a, b]\ntests: [&t c, *t]\nfiles: *x\n");
+
+        // Assert: the aliases stand for the nodes of their anchors
+        Assert.Equal(["a", "b"], config.Files);
+        Assert.Equal(["c", "c"], config.Tests);
+    }
+
+    /// <summary>
+    /// Test that an alias of a null is a null list
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_AliasOfNull_IsEmptyList()
+    {
+        // Act: tests is an alias of a null value
+        var config = Read("files: &n ~\ntests: *n\n");
+
+        // Assert: both are empty
+        Assert.Empty(config.Files);
+        Assert.Empty(config.Tests);
+    }
+
+    /// <summary>
+    /// Test that the aliases of a document that would expand to billions of nodes are refused without being expanded
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_AliasBomb_IsRefusedWithoutExpansion()
+    {
+        // Arrange: the entries of files are ten levels of lists, each holding ten aliases of the level before, so
+        // that expanding the aliases would give ten billion scalars
+        var entries = new List<string> { "&x0 [a, a, a, a, a, a, a, a, a, a]" };
+        for (var i = 1; i < 10; i++)
+        {
+            entries.Add($"&x{i} [{string.Join(", ", Enumerable.Repeat($"*x{i - 1}", 10))}]");
+        }
+
+        // Act + Assert: refused at the first entry, which is not a scalar, and at once, as no alias is expanded
+        var ex = ReadInvalid($"files: [{string.Join(", ", entries)}]\n");
+        Assert.Contains("A list entry must be a scalar", ex.InnerException!.Message);
+    }
+
+    /// <summary>
+    /// Test that content that is not a valid configuration document is refused, with the reason and the one-based
+    /// position that identify the problem
+    /// </summary>
+    /// <param name="content">The YAML text</param>
+    /// <param name="expected">The text that the reason must contain</param>
+    [Theory]
+
+    // A key that is not files or tests, which is case sensitive; a merge key is such a key, and is not expanded
+    [InlineData("files: [a]\nextra: 1\n", "Property 'extra' is not a configuration property (line 2, column 1)")]
+    [InlineData("Files: [a]\n", "Property 'Files'")]
+    [InlineData("tests: [a]\nTESTS: [b]\n", "Property 'TESTS'")]
+    [InlineData("test: [a]\n", "Property 'test'")]
+    [InlineData("1: a\n", "Property '1'")]
+    [InlineData("~: a\n", "Property '~'")]
+    [InlineData("extra:\n", "Property 'extra'")]
+    [InlineData("<<: {files: [a]}\n", "Property '<<'")]
+    [InlineData("x: &d {files: [a]}\n<<: *d\n", "Property 'x'")]
+    [InlineData("base: &b {files: [a]}\nfiles: [a]\n", "Property 'base'")]
+
+    // An alias of an anchor that is not defined earlier
+    [InlineData("files: *nope\n", "line 1, column 8")]
+    [InlineData("files: [*x, &x a]\n", "line 1, column 9")]
+    [InlineData("files: &x [*x]\n", "line 1, column 12")]
+
+    // A key that is an alias, whatever it refers to, or a collection
+    [InlineData("&k files: [a]\n*k : [b]\n", "A key must be a scalar (line 2, column 1)")]
+    [InlineData("files: [&x a]\n*x : [b]\n", "A key must be a scalar (line 2, column 1)")]
+    [InlineData("*k : [b]\n", "A key must be a scalar (line 1, column 1)")]
+    [InlineData("? [files]\n: [a]\n", "A key must be a scalar")]
+    [InlineData("? {files: 1}\n: [a]\n", "A key must be a scalar")]
+
+    // A second document, even an empty one
+    [InlineData("files: [a]\n---\nfiles: [b]\n", "must hold one YAML document (line 2, column 1)")]
+    [InlineData("files: [a]\n---\n", "must hold one YAML document")]
+    [InlineData("files: [a]\n...\n---\nfiles: [b]\n", "must hold one YAML document")]
+    [InlineData("---\n---\nfiles: [a]\n", "must hold one YAML document")]
+
+    // A document that is not a mapping
+    [InlineData("- a\n", "The configuration document must be a mapping (line 1, column 1)")]
+    [InlineData("[]\n", "The configuration document must be a mapping")]
+    [InlineData("hello\n", "The configuration document must be a mapping")]
+    [InlineData("''\n", "The configuration document must be a mapping")]
+    [InlineData("42\n", "The configuration document must be a mapping")]
+    [InlineData("!!map {files: [a]}\n", "The configuration document must be a mapping")]
+    [InlineData("!custom {files: [a]}\n", "The configuration document must be a mapping")]
+
+    // A list that is not a sequence, or an entry that is not a scalar
+    [InlineData("files: a.vhd\n", "A list must be a sequence (line 1, column 8)")]
+    [InlineData("files: 5\n", "A list must be a sequence")]
+    [InlineData("files: ''\n", "A list must be a sequence")]
+    [InlineData("files: 'null'\n", "A list must be a sequence")]
+    [InlineData("files: |\n  a\n", "A list must be a sequence")]
+    [InlineData("files: {a: b}\n", "A list must be a sequence")]
+    [InlineData("tests: true\n", "A list must be a sequence")]
+    [InlineData("files: !custom [a]\n", "A list must be a sequence")]
+    [InlineData("files: !!seq [a]\n", "A list must be a sequence")]
+    [InlineData("files: !!str [a]\n", "A list must be a sequence")]
+    [InlineData("files: [[a]]\n", "A list entry must be a scalar (line 1, column 9)")]
+    [InlineData("files: [{a: b}]\n", "A list entry must be a scalar")]
+    [InlineData("tests:\n- - a\n", "A list entry must be a scalar (line 2, column 3)")]
+    [InlineData("files: [!!set {}]\n", "A list entry must be a scalar")]
+    [InlineData("files: [!!str {a: b}]\n", "A list entry must be a scalar")]
+
+    // A tag that is not supported, even on a null
+    [InlineData("files: [!custom a]\n", "The tag '!custom' is not supported (line 1, column 9)")]
+    [InlineData("files: [!custom ~]\n", "The tag '!custom' is not supported")]
+    [InlineData("files: [!!null ~]\n", "The tag 'tag:yaml.org,2002:null' is not supported")]
+    [InlineData("files: [!!binary YQ==]\n", "The tag 'tag:yaml.org,2002:binary' is not supported")]
+    [InlineData("%TAG !e! tag:example.com,2000:\n---\nfiles: [!e!x a]\n", "The tag 'tag:example.com,2000:x' is not supported")]
+
+    // A text that does not match its tag
+    [InlineData("files: [!!int abc]\n", "'abc' is not a valid value for the tag 'tag:yaml.org,2002:int'")]
+    [InlineData("files: [!!int 1.5]\n", "is not a valid value for the tag")]
+    [InlineData("files: [!!int 99999999999]\n", "is not a valid value for the tag")]
+    [InlineData("files: [!!int '']\n", "is not a valid value for the tag")]
+    [InlineData("files: [!!bool maybe]\n", "is not a valid value for the tag")]
+    [InlineData("files: [!!float abc]\n", "is not a valid value for the tag")]
+    [InlineData("files: [!!timestamp abc]\n", "is not a valid value for the tag")]
+    [InlineData("files: [!!map x]\n", "is not a valid value for the tag")]
+    public void ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition(string content, string expected)
+    {
+        // Act
+        var ex = ReadInvalid(content);
+
+        // Assert: the reason says what is wrong, and where
+        Assert.Contains(expected, ex.InnerException!.Message);
+    }
+
+    /// <summary>
+    /// Test that the supported tags give the text that they have always given
+    /// </summary>
+    /// <param name="item">The tagged entry</param>
+    /// <param name="expected">The text of the entry</param>
+    [Theory]
+    [InlineData("!!str 1", "1")]
+    [InlineData("!!str ''", "")]
+    [InlineData("!!int 5", "5")]
+    [InlineData("!!int 0x10", "16")]
+    [InlineData("!!int 0b11", "3")]
+    [InlineData("!!int 010", "8")]
+    [InlineData("!!int -0x10", "-16")]
+    [InlineData("!!int 1_000", "1000")]
+    [InlineData("!!int 12:30", "750")]
+    [InlineData("!!float 1e3", "1000")]
+    [InlineData("!!float .inf", "Infinity")]
+    [InlineData("!!float 0.5", "0.5")]
+    [InlineData("!!bool yes", "True")]
+    [InlineData("!!bool Off", "False")]
+    [InlineData("!!timestamp 2001-12-15", "2001-12-15")]
+    [InlineData("!!timestamp 2001-12-15T02:59:43", "12/15/2001 02:59:43")]
+    [InlineData("!<tag:yaml.org,2002:str> x", "x")]
+    [InlineData("!!map {a: b}", "(Collection)")]
+    public void ConfigDocument_ReadFile_SupportedTags_GiveTheirText(string item, string expected)
+    {
+        // Act
+        var config = Read($"files:\n- {item}\n");
+
+        // Assert
+        Assert.Equal([expected], config.Files);
+    }
+
+    /// <summary>
+    /// Test that a null scalar is null whatever its supported tag, and that an unsupported tag is refused
+    /// even on a null
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_TaggedNull_IsNull()
+    {
+        // Act: a null with the tags of a string, an integer, a boolean, a float and a timestamp
+        var config = Read("files: [!!str null, !!int ~, !!bool ~, !!float ~, !!timestamp ~]\ntests: !!int null\n");
+
+        // Assert
+        Assert.Equal(5, config.Files.Length);
+        Assert.All(config.Files, Assert.Null);
+        Assert.Empty(config.Tests);
+    }
+
+    /// <summary>
+    /// Test that a tag on a key is ignored, as it has always been
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_TaggedKeys_AreRead()
+    {
+        // Act
+        var config = Read("!!str files: [a]\n&k !custom tests: [b]\n");
+
+        // Assert
+        Assert.Equal(["a"], config.Files);
+        Assert.Equal(["b"], config.Tests);
+    }
+
+    /// <summary>
+    /// Test that text nested beyond the limit is refused, without exhausting the stack
+    /// </summary>
+    /// <param name="depth">The number of nested flow sequences</param>
+    [Theory]
+    [InlineData(64)]
+    [InlineData(65)]
+    [InlineData(5000)]
+    [InlineData(200000)]
+    public void ConfigDocument_ReadFile_NestingBeyondLimit_IsRefusedWithoutOverflow(int depth)
+    {
+        // Arrange: nested flow sequences as the value of files
+        var content = "files: " + new string('[', depth) + new string(']', depth) + "\n";
+
+        // Act + Assert: an ordinary error, not the end of the process
+        var ex = ReadInvalid(content);
+        Assert.NotNull(ex.InnerException);
+    }
+
+    /// <summary>
+    /// Test that the nesting limit is reported by the parser with a position, for unknown keys too
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_DeepUnknownKey_ReportsNestingLimit()
+    {
+        // Arrange: an unknown key nested 70 levels deep
+        var content = "a: " + string.Concat(Enumerable.Repeat("{b: ", 70)) + "1" + new string('}', 70) + "\n";
+
+        // Act + Assert: the document is refused as nested too deep, before its keys are read
+        var ex = ReadInvalid(content);
+        Assert.IsAssignableFrom<SharpYaml.YamlException>(ex.InnerException);
+    }
+
+    /// <summary>
+    /// Test that a character outside the YAML character set is refused
+    /// </summary>
+    /// <param name="character">The character</param>
+    [Theory]
+    [InlineData('\u0001')]
+    [InlineData('\u007f')]
+    [InlineData((char)0xFFFE)]
+    public void ConfigDocument_ReadFile_ControlCharacter_Throws(char character)
+    {
+        // Act + Assert
+        var ex = ReadInvalid($"files: [a{character}b]\n");
+        Assert.IsAssignableFrom<SharpYaml.YamlException>(ex.InnerException);
+    }
+
+    /// <summary>
+    /// Test that a key that is a merge key is an ordinary unknown key, as no merge is made
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_MergeKey_IsNotExpanded()
+    {
+        // Act + Assert: the merge key is refused as an unknown key, so its mapping is not merged in
+        var ex = ReadInvalid("x: &d {files: [a]}\n<<: *d\n");
+        Assert.Contains("Property 'x'", ex.InnerException!.Message);
+    }
+
+    /// <summary>
+    /// Test that the sample configuration files that ship with the tool are read
+    /// </summary>
+    [Fact]
+    public void ConfigDocument_ReadFile_TestDataFiles_AreRead()
+    {
+        // Act: the configuration used by the help examples
+        var path = Path.Combine(AppContext.BaseDirectory, "TestData", "HelpExamples", "tests.yaml");
+        var config = ConfigDocument.ReadFile(path);
+
+        // Assert: six sources and four test benches
+        Assert.Equal(6, config.Files.Length);
+        Assert.Equal(4, config.Tests.Length);
+
+        // Act + Assert: the misspelled example has an unknown key
+        var misspelled = Path.Combine(AppContext.BaseDirectory, "TestData", "HelpExamples", "misspelled.yaml");
+        Assert.Throws<InvalidOperationException>(() => ConfigDocument.ReadFile(misspelled));
+    }
 }

@@ -49,7 +49,7 @@ parts:
       - vhdltest/utilities.md
       - vhdltest/utilities/path-helpers.md
       - ots.md
-      - ots/yamldotnet.md
+      - ots/sharpyaml.md
       - ots/demaconsulting-testresults.md
       - ots/help-cards.md
       - ots/tools/xunit.md

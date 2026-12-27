@@ -118,7 +118,7 @@ VHDLTest implements input validation for:
 
 ### Configuration Files (YAML)
 
-- YAML configuration files are parsed using YamlDotNet
+- YAML configuration files are parsed using SharpYaml
 - Schema validation ensures required fields are present
 - File paths are validated to prevent directory traversal attacks
 - Malformed YAML files are rejected with clear error messages

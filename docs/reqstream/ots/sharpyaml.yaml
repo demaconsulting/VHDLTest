@@ -1,0 +1,58 @@
+---
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SharpYaml Requirements
+        requirements:
+          - id: VHDLTest-OTS-SharpYaml-ParseYaml
+            title: >-
+              SharpYaml shall parse VHDLTest YAML configuration files into parsing events for mappings, sequences, and
+              scalars that give the text of each scalar, its style and tag, and its anchor, in document order.
+            justification: |
+              SharpYaml (the version pinned in the project file) is the YAML parsing library used by VHDLTest to read
+              test configuration files. ConfigDocument builds its own tree from the parsing events, without
+              reflection, and converts it into a ConfigDocument instance which is then validated and converted into an
+              Options record for test execution. Block and flow collections, quoted and unquoted scalars, anchors and
+              aliases must all be presented correctly for configuration files written in any common YAML style to
+              load, and a value such as `123` or `~` must stay the text that the author wrote.
+            tags: [ots]
+            tests:
+              - Options_Parse_ValidConfigFile_ParsesSuccessfully
+              - Options_Parse_WithVerboseFlag_ParsesSuccessfully
+              - Options_Parse_WithCustomTest_ParsesSuccessfully
+              - ConfigDocument_ReadFile_ValidFile_ReadsSuccessfully
+              - ConfigDocument_ReadFile_YamlStyles_AreRead
+              - ConfigDocument_ReadFile_AnchorsAndAliases_AreResolved
+              - ConfigDocument_ReadFile_ScalarValues_KeepWrittenText
+
+          - id: VHDLTest-OTS-SharpYaml-SourcePositions
+            title: >-
+              SharpYaml shall report a syntax error as an exception that carries the position of the error, and shall
+              give the start position of every node.
+            justification: |
+              A configuration file that is not valid YAML is refused with the exception of the parser kept as the
+              cause, and the checks of ConfigDocument report the one-based line and column of the node that they
+              refuse. That is only possible if the parser supplies the position of each node it produces and of the
+              point where it failed.
+            tags: [ots]
+            tests:
+              - ConfigDocument_ReadFile_MalformedContent_ThrowsInvalidOperationException
+              - ConfigDocument_ReadFile_SyntaxError_ReportsFileAndKeepsParserException
+              - ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition
+
+          - id: VHDLTest-OTS-SharpYaml-Limits
+            title: >-
+              SharpYaml shall refuse, with an exception that carries a position and without exhausting the stack or
+              memory, a text nested beyond the configured depth limit, and shall refuse a character outside the YAML
+              character set.
+            justification: |
+              A file nested a hundred thousand levels deep overflows the stack of the process, which ends it and
+              cannot be caught. ConfigDocument reads files that it does not control, so the library must refuse such a
+              file as an ordinary error. The limit is passed explicitly, never taken from the defaults of the library.
+              Aliases are never expanded, so an alias bomb costs no more than its text.
+            tags: [ots]
+            tests:
+              - ConfigDocument_ReadFile_NestingBeyondLimit_IsRefusedWithoutOverflow
+              - ConfigDocument_ReadFile_DeepUnknownKey_ReportsNestingLimit
+              - ConfigDocument_ReadFile_AliasBomb_IsRefusedWithoutExpansion
+              - ConfigDocument_ReadFile_ControlCharacter_Throws

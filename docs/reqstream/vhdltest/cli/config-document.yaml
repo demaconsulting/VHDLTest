@@ -23,9 +23,20 @@ sections:
                   values are validated at load time and provides a clear interface for downstream
                   code to access test parameters.
                 children:
-                  - VHDLTest-OTS-YamlDotNet
+                  - VHDLTest-OTS-SharpYaml-ParseYaml
                 tests:
                   - ConfigDocument_ReadFile_ValidFile_ReadsSuccessfully
+                  - ConfigDocument_ReadFile_YamlStyles_AreRead
+                  - ConfigDocument_ReadFile_ScalarValues_KeepWrittenText
+                  - ConfigDocument_ReadFile_NullEntries_StayNull
+                  - ConfigDocument_ReadFile_RepeatedKey_KeepsLastValue
+                  - ConfigDocument_ReadFile_AnchorsAndAliases_AreResolved
+                  - ConfigDocument_ReadFile_AliasOfNull_IsEmptyList
+                  - ConfigDocument_ReadFile_SupportedTags_GiveTheirText
+                  - ConfigDocument_ReadFile_TaggedNull_IsNull
+                  - ConfigDocument_ReadFile_TaggedKeys_AreRead
+                  - ConfigDocument_ReadFile_MergeKey_IsNotExpanded
+                  - ConfigDocument_ReadFile_TestDataFiles_AreRead
 
               - id: VHDLTest-Cli-ConfigDoc-Missing
                 title: The ConfigDocument class shall throw FileNotFoundException for missing files.
@@ -44,14 +55,24 @@ sections:
                   which would cause a cryptic null reference error downstream in CI pipelines.
                 tests:
                   - ConfigDocument_ReadFile_NullDeserializationResult_ThrowsInvalidOperationException
+                  - ConfigDocument_ReadFile_NoContent_ReportsNullDocument
 
               - id: VHDLTest-Cli-ConfigDoc-Malformed
                 title: The ConfigDocument class shall throw InvalidOperationException when the configuration file contains malformed YAML that cannot be deserialized.
                 justification: |
                   A predictable exception type allows CLI pipeline error handling to be consistent
                   regardless of the YAML library used.
+                children:
+                  - VHDLTest-OTS-SharpYaml-SourcePositions
+                  - VHDLTest-OTS-SharpYaml-Limits
                 tests:
                   - ConfigDocument_ReadFile_MalformedContent_ThrowsInvalidOperationException
+                  - ConfigDocument_ReadFile_SyntaxError_ReportsFileAndKeepsParserException
+                  - ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition
+                  - ConfigDocument_ReadFile_NestingBeyondLimit_IsRefusedWithoutOverflow
+                  - ConfigDocument_ReadFile_DeepUnknownKey_ReportsNestingLimit
+                  - ConfigDocument_ReadFile_AliasBomb_IsRefusedWithoutExpansion
+                  - ConfigDocument_ReadFile_ControlCharacter_Throws
 
               - id: VHDLTest-Cli-ConfigDoc-DefaultFiles
                 title: ConfigDocument shall initialize Files to an empty list when not specified.

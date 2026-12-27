@@ -37,7 +37,7 @@ includes:
   - docs/reqstream/vhdltest/self-test/validation.yaml
   - docs/reqstream/vhdltest/utilities/utilities.yaml
   - docs/reqstream/vhdltest/utilities/path-helpers.yaml
-  - docs/reqstream/ots/yamldotnet.yaml
+  - docs/reqstream/ots/sharpyaml.yaml
   - docs/reqstream/ots/demaconsulting-testresults.yaml
   - docs/reqstream/ots/help-cards.yaml
   - docs/reqstream/ots/tools/buildmark.yaml

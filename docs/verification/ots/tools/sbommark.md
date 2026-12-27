@@ -74,7 +74,7 @@ dependency report generated with `--build-dependencies` lists the build-time com
 **Scenario**: After `dotnet pack`, FileAssert checks the entries of the tool package.
 
 **Expected**: The package contains one `_manifest/cyclonedx_1.6/manifest.cdx.json` entry that names
-CycloneDX and the packages HelpCards, TestResults, and YamlDotNet, and one
+CycloneDX and the packages HelpCards, TestResults, and SharpYaml, and one
 `_manifest/spdx_2.3/manifest.spdx.json` entry that names SPDX-2.3.
 
 **Requirement coverage**: `VHDLTest-OTS-SbomMark`.

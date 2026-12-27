@@ -134,7 +134,7 @@ flowchart TD
 
 ## Dependencies
 
-- **YamlDotNet**: used for YAML deserialization of the configuration file — see *YamlDotNet
+- **SharpYaml**: used for reading the YAML configuration file — see *SharpYaml
   Integration Design*
 - **DemaConsulting.TestResults**: used for writing TRX and JUnit test results files — see
   *DemaConsulting.TestResults Integration Design*
@@ -157,8 +157,8 @@ Data moves through VHDLTest in the following sequence:
 2. `Program.Main` creates a `Context` from the raw command-line arguments (Cli subsystem).
 3. `Program.Run` inspects `Context` flags; for a test run it calls `SimulatorFactory.Get` to
    select the active simulator (Simulators subsystem).
-4. `Options.Parse` calls `ConfigDocument.ReadFile` to deserialize the YAML configuration file into a
-   `ConfigDocument` instance (using YamlDotNet), then constructs an `Options` record (Cli subsystem).
+4. `Options.Parse` calls `ConfigDocument.ReadFile` to read the YAML configuration file into a
+   `ConfigDocument` instance (using SharpYaml), then constructs an `Options` record (Cli subsystem).
 5. `TestResults.Execute` calls `simulator.Compile` to build the VHDL sources in the order they are
    declared in the configuration file; if compilation produces an Error-severity result, execution
    halts with `InvalidOperationException("Build Failed")`.

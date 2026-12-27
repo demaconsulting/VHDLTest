@@ -18,31 +18,28 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using YamlDotNet.Serialization;
-using YamlDotNet.Serialization.NamingConventions;
-
 namespace DEMAConsulting.VHDLTest.Cli;
 
 /// <summary>
-///     Represents the deserialized content of a VHDLTest YAML configuration file, providing lists of VHDL source files and test names.
+///     Represents the content of a VHDLTest YAML configuration file, providing lists of VHDL source files and test names.
 /// </summary>
 /// <remarks>
-///     ConfigDocument is a stateless deserialization target for YamlDotNet. Instances are
-///     effectively immutable value objects after <see cref="ReadFile"/> returns; callers
-///     should treat the <see cref="Files"/> and <see cref="Tests"/> arrays as read-only.
-///     The YAML property names use hyphenated-naming-convention (e.g., <c>files</c>,
-///     <c>tests</c>) mapped by <c>HyphenatedNamingConvention</c>.
+///     ConfigDocument is a stateless value holder. Instances are effectively immutable value
+///     objects after <see cref="ReadFile"/> returns; callers should treat the <see cref="Files"/>
+///     and <see cref="Tests"/> arrays as read-only. The YAML keys are the lower-case names
+///     <c>files</c> and <c>tests</c>. The YAML text is read by the YAML part of this class
+///     (<c>ConfigDocument.Yaml.cs</c>), which is the only code that depends on the YAML library.
 /// </remarks>
-public class ConfigDocument
+public partial class ConfigDocument
 {
     /// <summary>
     ///     Gets or sets the list of VHDL source files to compile.
     /// </summary>
     /// <value>
     ///     An array of relative or absolute paths to VHDL source files, populated from the
-    ///     <c>files</c> YAML key (using the <c>HyphenatedNamingConvention</c>). Defaults to
-    ///     an empty array when the key is absent from the YAML document or when the key is
-    ///     explicitly set to null. Callers may iterate this collection safely without a null check.
+    ///     <c>files</c> YAML key. Defaults to an empty array when the key is absent from the
+    ///     YAML document or when the key is explicitly set to null. Callers may iterate this
+    ///     collection safely without a null check.
     /// </value>
     public string[] Files { get; set; } = [];
 
@@ -51,29 +48,28 @@ public class ConfigDocument
     /// </summary>
     /// <value>
     ///     An array of VHDL test bench entity names, populated from the <c>tests</c> YAML
-    ///     key (using the <c>HyphenatedNamingConvention</c>). Defaults to an empty array when
-    ///     the key is absent from the YAML document or when the key is explicitly set to null.
-    ///     Callers may iterate this collection safely without a null check.
+    ///     key. Defaults to an empty array when the key is absent from the YAML document or when
+    ///     the key is explicitly set to null. Callers may iterate this collection safely without
+    ///     a null check.
     /// </value>
     public string[] Tests { get; set; } = [];
 
     /// <summary>
-    ///     Reads and deserializes a VHDLTest YAML configuration file into a <see cref="ConfigDocument"/> instance.
+    ///     Reads a VHDLTest YAML configuration file into a <see cref="ConfigDocument"/> instance.
     /// </summary>
     /// <remarks>
-    ///     Encapsulates deserialization so callers receive a stable exception contract
+    ///     Encapsulates the YAML reading so callers receive a stable exception contract
     ///     (<see cref="FileNotFoundException"/> or <see cref="InvalidOperationException"/>) regardless
-    ///     of the underlying YAML library behavior. <see cref="HyphenatedNamingConvention"/> is used
-    ///     so YAML keys match natural hyphenated style (e.g., a multi-word property such as
-    ///     <c>SomeKey</c> would map from <c>some-key</c> in the YAML) while C# properties use
-    ///     PascalCase. All exceptions raised during deserialization are caught and wrapped as
+    ///     of the underlying YAML library behavior. The document must be a single YAML mapping whose
+    ///     only keys are <c>files</c> and <c>tests</c>, each holding a sequence of scalar text values
+    ///     or null. All exceptions raised while reading the YAML are caught and wrapped as
     ///     <see cref="InvalidOperationException"/> to prevent library-internal types from leaking into
     ///     callers. The method is stateless and thread-safe; multiple threads may call it concurrently
     ///     with independent file paths without synchronization.
     /// </remarks>
     /// <param name="filename">
     ///     Path to a readable YAML file containing valid VHDLTest configuration. Must not be null.
-    ///     Must point to an existing file whose content can be deserialized into a
+    ///     Must point to an existing file whose content can be read into a
     ///     <see cref="ConfigDocument"/>.
     /// </param>
     /// <returns>
@@ -85,7 +81,7 @@ public class ConfigDocument
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="filename"/> is null.</exception>
     /// <exception cref="FileNotFoundException">Thrown when the configuration file does not exist.</exception>
     /// <exception cref="InvalidOperationException">
-    ///     Thrown when the configuration content is null, invalid, or cannot be deserialized into
+    ///     Thrown when the configuration content is null, invalid, or cannot be read into
     ///     a configuration document.
     /// </exception>
     public static ConfigDocument ReadFile(string filename)
@@ -96,16 +92,11 @@ public class ConfigDocument
         // Read the file contents
         var content = File.ReadAllText(filename);
 
-        // Build deserializer
-        var deserializer = new DeserializerBuilder()
-            .WithNamingConvention(HyphenatedNamingConvention.Instance)
-            .Build();
-
         // Parse the document
         ConfigDocument? doc;
         try
         {
-            doc = deserializer.Deserialize<ConfigDocument?>(content);
+            doc = ParseYaml(content);
         }
         catch (Exception ex)
         {
@@ -116,10 +107,6 @@ public class ConfigDocument
         {
             throw new InvalidOperationException($"Configuration document {filename} is null");
         }
-
-        // Ensure null list properties are treated as empty arrays
-        doc.Files ??= [];
-        doc.Tests ??= [];
 
         // Return the document
         return doc;

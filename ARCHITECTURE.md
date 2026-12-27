@@ -39,7 +39,7 @@ The Context class manages:
 
 Configuration management includes:
 
-- YAML configuration file parsing using YamlDotNet
+- YAML configuration file parsing using SharpYaml
 - Working directory resolution
 - File and test bench enumeration
 
@@ -207,7 +207,7 @@ Extend `RunLineRule` with new patterns for simulator-specific output formats.
 ## Dependencies
 
 - **.NET 10/11**: Target frameworks
-- **YamlDotNet**: YAML parsing
+- **SharpYaml**: YAML parsing
 - **MSTest**: Testing framework
 - **Coverlet**: Code coverage
 

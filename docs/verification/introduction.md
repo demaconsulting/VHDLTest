@@ -17,7 +17,7 @@ Local items:
 
 Runtime OTS items:
 
-- **YamlDotNet**: integration and usage verification.
+- **SharpYaml**: integration and usage verification.
 - **DemaConsulting.TestResults**: integration and usage verification.
 - **DemaConsulting.HelpCards**: integration and usage verification.
 

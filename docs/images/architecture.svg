@@ -44,7 +44,7 @@
     <text x="155" y="398" font-size="14" font-family="Consolas, monospace" fill="#14532d" text-anchor="middle">Options</text>
     <text x="155" y="415" font-size="11.5" fill="#166534" text-anchor="middle">parsed options holder</text>
     <rect x="34" y="434" width="242" height="30" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="6 4"/>
-    <text x="155" y="454" font-size="12" fill="#475569" text-anchor="middle">OTS: YamlDotNet reads the YAML</text>
+    <text x="155" y="454" font-size="12" fill="#475569" text-anchor="middle">OTS: SharpYaml reads the YAML</text>
 
     <!-- Simulators -->
     <rect x="310" y="236" width="505" height="240" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>

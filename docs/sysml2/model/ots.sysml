@@ -2,13 +2,13 @@ package OtsDependencies {
     private import SoftwareItemMetadata::*;
     doc /* Off-the-shelf (OTS) dependencies used by VHDLTest. */
 
-    part def YamlDotNet {
-        doc /* OTS: YamlDotNet. */
+    part def SharpYaml {
+        doc /* OTS: SharpYaml. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/yamldotnet.md");
-            verificationFiles = ("docs/verification/ots/yamldotnet.md");
-            requirementFiles = ("docs/reqstream/ots/yamldotnet.yaml");
+            designFiles = ("docs/design/ots/sharpyaml.md");
+            verificationFiles = ("docs/verification/ots/sharpyaml.md");
+            requirementFiles = ("docs/reqstream/ots/sharpyaml.yaml");
         }
     }
 

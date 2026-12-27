@@ -68,8 +68,8 @@ assembly.
 
 ### Dependencies
 
-`ConfigDocument.ReadFile` uses **YamlDotNet** for YAML parsing. See *YamlDotNet
-Integration Design* for the YamlDotNet integration design. `HelpCommand` uses
+`ConfigDocument.ReadFile` uses **SharpYaml** for YAML parsing. See *SharpYaml
+Integration Design* for the SharpYaml integration design. `HelpCommand` uses
 **DemaConsulting.HelpCards** to serve the help cards. See *HelpCards Integration Design*.
 
 ### Design
