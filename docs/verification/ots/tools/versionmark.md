@@ -25,9 +25,9 @@ rendered the versions report.
 - **Version capture per job**: `dotnet versionmark --capture --job-id ... --output ...`
   is called in each CI job with the relevant tool names. A zero exit code confirms that
   VersionMark successfully queried each tool for its version and wrote the JSON output.
-- **Versions report publication**: `dotnet versionmark --publish --report docs/build_notes/versions.md`
+- **Versions report publication**: `dotnet versionmark --publish --report docs/build_notes/generated/versions.md`
   aggregates all captured JSON files into a markdown report. Successful subsequent
-  PandocTool and WeasyprintTool processing confirms the output is well-formed markdown.
+  PrintMark compilation confirms the output is well-formed markdown.
 - **Self-validation TRX output**: `dotnet versionmark --validate --results artifacts/versionmark-self-validation.trx`
   executes VersionMark's internal test suite and writes TRX results consumed by ReqStream
   to verify the requirements `VHDLTest-OTS-VersionMark-Capture`, `VHDLTest-OTS-VersionMark-Publish`,

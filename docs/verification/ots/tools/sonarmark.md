@@ -28,7 +28,7 @@ and hotspots from SonarCloud and rendered the markdown report.
 - **Issues and hotspot retrieval**: SonarMark fetches open issues and security hotspots.
   Successful markdown generation confirms both data sets were retrieved and rendered.
 - **Markdown report generation**: the generated `docs/code_quality/sonar-quality.md`
-  is subsequently processed by PandocTool and WeasyprintTool; a successful PDF conversion
+  is subsequently compiled by PrintMark; a successful PDF compilation
   confirms the output is well-formed markdown.
 - **Self-validation TRX output**: `dotnet sonarmark --validate --results artifacts/sonarmark-self-validation.trx`
   executes SonarMark's internal test suite and writes TRX results consumed by ReqStream

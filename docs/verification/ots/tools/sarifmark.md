@@ -26,8 +26,8 @@ the markdown code quality report.
   CodeQL SARIF file. A zero exit code confirms that SarifMark successfully parsed the
   SARIF input.
 - **Markdown report generation**: the generated `docs/code_quality/codeql-quality.md`
-  file is subsequently processed by PandocTool and WeasyprintTool; a successful PDF
-  conversion confirms the output is well-formed markdown.
+  file is subsequently compiled by PrintMark; a successful PDF
+  compilation confirms the output is well-formed markdown.
 - **Self-validation TRX output**: `dotnet sarifmark --validate --results artifacts/sarifmark-self-validation.trx`
   executes SarifMark's internal test suite and writes TRX results consumed by ReqStream
   to verify the requirement `VHDLTest-OTS-SarifMark` is satisfied.

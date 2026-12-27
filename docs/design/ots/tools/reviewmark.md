@@ -38,9 +38,9 @@ In the `build-docs` job of `.github/workflows/build.yaml`, ReviewMark is invoked
 ```bash
 dotnet reviewmark \
   --definition .reviewmark.yaml \
-  --plan docs/code_review_plan/plan.md \
+  --plan docs/code_review_plan/generated/plan.md \
   --plan-depth 1 \
-  --report docs/code_review_report/report.md \
+  --report docs/code_review_report/generated/report.md \
   --report-depth 1
 ```
 

@@ -49,7 +49,7 @@ sections:
           - id: VHDLTest-OTS-ReviewMark-IndexScan
             title: ReviewMark shall index PDF evidence files matching a glob path into the evidence store.
             justification: |
-              dotnet reviewmark --index <glob-path> indexes PDF evidence files matching the
+              `dotnet reviewmark --index <glob-path>` indexes PDF evidence files matching the
               given glob path into the evidence store, documented as the "Index scan"
               feature in docs/design/ots/tools/reviewmark.md.
             tags: [ots]
@@ -59,7 +59,7 @@ sections:
           - id: VHDLTest-OTS-ReviewMark-WorkingDirectoryOverride
             title: ReviewMark shall use an explicitly specified working directory for default paths and glob scanning.
             justification: |
-              dotnet reviewmark --dir <directory> sets the working directory used for
+              `dotnet reviewmark --dir <directory>` sets the working directory used for
               default paths and glob scanning, documented as the "Working-directory
               override" feature in docs/design/ots/tools/reviewmark.md.
             tags: [ots]
@@ -79,7 +79,7 @@ sections:
           - id: VHDLTest-OTS-ReviewMark-Elaborate
             title: ReviewMark shall print a markdown elaboration of a specified review set when invoked with --elaborate.
             justification: |
-              dotnet reviewmark --elaborate <id> prints a markdown elaboration of the
+              `dotnet reviewmark --elaborate <id>` prints a markdown elaboration of the
               specified review set, documented as the "Elaborate" feature in
               docs/design/ots/tools/reviewmark.md.
             tags: [ots]

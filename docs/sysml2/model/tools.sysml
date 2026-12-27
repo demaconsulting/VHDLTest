@@ -10,16 +10,16 @@ package OtsTools {
         part canvasNet : CanvasNet;
         part fileAssert : FileAssert;
         part lintMark : LintMark;
-        part pandocTool : PandocTool;
+        part printMark : PrintMark;
         part reqStream : ReqStream;
         part reviewMark : ReviewMark;
         part sarifMark : SarifMark;
+        part sbomMark : SbomMark;
         part sonarMark : SonarMark;
         part sonarScanner : SonarScanner;
         part sysml2Tools : SysML2Tools;
         part textLint : TextLint;
         part versionMark : VersionMark;
-        part weasyPrintTool : WeasyPrintTool;
         part xunit : xUnit;
         part yamlLint : YamlLint;
     }
@@ -64,13 +64,13 @@ package OtsTools {
         }
     }
 
-    part def PandocTool {
-        doc /* OTS tool: DemaConsulting.PandocTool, Markdown-to-HTML conversion tool. */
+    part def PrintMark {
+        doc /* OTS tool: DemaConsulting.PrintMark.Tool, Markdown-to-PDF document compiler. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/tools/pandoctool.md");
-            verificationFiles = ("docs/verification/ots/tools/pandoctool.md");
-            requirementFiles = ("docs/reqstream/ots/tools/pandoctool.yaml");
+            designFiles = ("docs/design/ots/tools/printmark.md");
+            verificationFiles = ("docs/verification/ots/tools/printmark.md");
+            requirementFiles = ("docs/reqstream/ots/tools/printmark.yaml");
         }
     }
 
@@ -101,6 +101,16 @@ package OtsTools {
             designFiles = ("docs/design/ots/tools/sarifmark.md");
             verificationFiles = ("docs/verification/ots/tools/sarifmark.md");
             requirementFiles = ("docs/reqstream/ots/tools/sarifmark.yaml");
+        }
+    }
+
+    part def SbomMark {
+        doc /* OTS tool: DemaConsulting.SbomMark.MSBuild and DemaConsulting.SbomMark.Tool, package SBOM generation and verification. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/tools/sbommark.md");
+            verificationFiles = ("docs/verification/ots/tools/sbommark.md");
+            requirementFiles = ("docs/reqstream/ots/tools/sbommark.yaml");
         }
     }
 
@@ -151,16 +161,6 @@ package OtsTools {
             designFiles = ("docs/design/ots/tools/versionmark.md");
             verificationFiles = ("docs/verification/ots/tools/versionmark.md");
             requirementFiles = ("docs/reqstream/ots/tools/versionmark.yaml");
-        }
-    }
-
-    part def WeasyPrintTool {
-        doc /* OTS tool: DemaConsulting.WeasyPrintTool, HTML-to-PDF conversion tool. */
-
-        metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/tools/weasyprinttool.md");
-            verificationFiles = ("docs/verification/ots/tools/weasyprinttool.md");
-            requirementFiles = ("docs/reqstream/ots/tools/weasyprinttool.yaml");
         }
     }
 

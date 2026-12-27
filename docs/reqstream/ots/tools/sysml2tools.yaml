@@ -10,7 +10,7 @@ sections:
               diagram consumed by the design documentation.
             justification: |
               dotnet sysml2tools render --output docs/design/generated --format svg is run in
-              the build-docs CI job before Pandoc compiles the Design document, producing one
+              the build-docs CI job before PrintMark compiles the Design document, producing one
               SVG file per declared view (for example SoftwareStructureView.svg).
             tags: [ots]
             tests:

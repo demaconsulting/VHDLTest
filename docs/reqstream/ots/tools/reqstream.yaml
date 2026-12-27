@@ -61,7 +61,7 @@ sections:
           - id: VHDLTest-OTS-ReqStream-TagsFiltering
             title: ReqStream shall restrict requirements processing to requirements matching a given tag filter.
             justification: |
-              dotnet reqstream --filter <tags> restricts requirements export and enforcement
+              `dotnet reqstream --filter <tags>` restricts requirements export and enforcement
               to requirements whose tags: list intersects the given comma-separated tag set,
               documented as the tag-based filtering feature in reqstream-usage.md and used
               for selective per-tag requirements/justifications export.

@@ -29,8 +29,8 @@ OTS tools (evidence produced in CI):
 - **DemaConsulting.VersionMark**: integration and usage verification.
 - **DemaConsulting.ReviewMark**: integration and usage verification.
 - **DemaConsulting.SysML2Tools**: integration and usage verification.
-- **DemaConsulting.PandocTool**: integration and usage verification.
-- **DemaConsulting.WeasyprintTool**: integration and usage verification.
+- **DemaConsulting.PrintMark.Tool**: integration and usage verification.
+- **DemaConsulting.SbomMark**: integration and usage verification.
 - **DemaConsulting.FileAssert**: integration and usage verification.
 - **DemaConsulting.SarifMark**: integration and usage verification.
 - **DemaConsulting.SonarMark**: integration and usage verification.

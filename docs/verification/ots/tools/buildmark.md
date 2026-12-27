@@ -30,10 +30,10 @@ as passed:
 
 ### Test Scenarios
 
-- **Build notes markdown generation**: `dotnet buildmark --build-version ... --report docs/build_notes.md`
-  produces a markdown file containing the build version, workflow run details, and CI
-  metadata. The generated file is subsequently processed by PandocTool and WeasyprintTool;
-  a successful downstream PDF conversion confirms the output is well-formed markdown.
+- **Build notes markdown generation**:
+  `dotnet buildmark --build-version ... --report docs/build_notes/generated/build_notes.md` produces a markdown file
+  containing the build version, workflow run details, and CI metadata. The generated file is subsequently compiled by
+  PrintMark; a successful downstream PDF compilation confirms the output is well-formed markdown.
 - **Self-validation TRX output**: `dotnet buildmark --validate --results artifacts/buildmark-self-validation.trx`
   executes BuildMark's internal test suite and writes TRX results consumed by ReqStream
   to verify all five requirements are satisfied: `VHDLTest-OTS-BuildMark` (via

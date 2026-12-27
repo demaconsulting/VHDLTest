@@ -26,14 +26,14 @@ artifacts. BuildMark is a CI pipeline tool; it is not deployed with VHDLTest.
 
 BuildMark is invoked in the `build-docs` job of `.github/workflows/build.yaml`. The
 `--build-version` flag receives the release version from the workflow input, and
-`--report docs/build_notes.md` writes the output markdown file. The generated file is
-later converted to HTML by PandocTool and to PDF by WeasyprintTool. BuildMark also
+`--report docs/build_notes/generated/build_notes.md` writes the output markdown file. The generated file is
+later compiled to PDF by PrintMark. BuildMark also
 runs `--validate` in the same job to produce a self-validation TRX result.
 
 ```bash
 dotnet buildmark \
   --build-version "${{ inputs.version }}" \
-  --report docs/build_notes.md \
+  --report docs/build_notes/generated/build_notes.md \
   --depth 1
 ```
 

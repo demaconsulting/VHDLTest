@@ -606,18 +606,18 @@ reviews:
       - docs/reqstream/ots/tools/reviewmark.yaml
       - docs/design/ots/tools/reviewmark.md
       - docs/verification/ots/tools/reviewmark.md
-  - id: OTS-PandocTool
-    title: Review that PandocTool Provides Required Functionality
+  - id: OTS-PrintMark
+    title: Review that PrintMark Provides Required Functionality
     paths:
-      - docs/reqstream/ots/tools/pandoctool.yaml
-      - docs/design/ots/tools/pandoctool.md
-      - docs/verification/ots/tools/pandoctool.md
-  - id: OTS-WeasyprintTool
-    title: Review that WeasyprintTool Provides Required Functionality
+      - docs/reqstream/ots/tools/printmark.yaml
+      - docs/design/ots/tools/printmark.md
+      - docs/verification/ots/tools/printmark.md
+  - id: OTS-SbomMark
+    title: Review that SbomMark Provides Required Functionality
     paths:
-      - docs/reqstream/ots/tools/weasyprinttool.yaml
-      - docs/design/ots/tools/weasyprinttool.md
-      - docs/verification/ots/tools/weasyprinttool.md
+      - docs/reqstream/ots/tools/sbommark.yaml
+      - docs/design/ots/tools/sbommark.md
+      - docs/verification/ots/tools/sbommark.md
   - id: OTS-FileAssert
     title: Review that FileAssert Provides Required Functionality
     paths:

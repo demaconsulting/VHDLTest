@@ -50,12 +50,15 @@ words:
   - asim
   - buildnotes
   - DEMA
+  - Dema
   - demaconsulting
+  - cyclonedx
   - distinguishability
   - dorny
   - endsim
   - esac
   - extensionless
+  - fileshare
   - lintmark
   - mcode
   - metacharacter
@@ -64,15 +67,22 @@ words:
   - ncipollo
   - nestings
   - netstandard
+  - newpage
   - nickg
   - nolog
+  - nullglob
   - PATHEXT
+  - pdfa
+  - printmark
   - questa
   - runall
   - sarif
   - Sarif
   - SARIF
+  - sbommark
+  - sboms
   - shopt
+  - slnx
   - snupkg
   - sonarscanner
   - Sensmetry
@@ -84,6 +94,7 @@ words:
   - unidirectionality
   - vcom
   - venv
+  - Visio
   - vlib
   - VSIM
   - vsimsa

@@ -28,8 +28,8 @@ VHDLTest verifies OTS software items through two complementary approaches:
 | DemaConsulting.SarifMark | Build | CI pipeline execution and self-validation |
 | DemaConsulting.SonarMark | Build | CI pipeline execution and self-validation |
 | DemaConsulting.ReviewMark | Build | CI pipeline execution and self-validation |
-| DemaConsulting.PandocTool | Build | CI pipeline execution |
-| DemaConsulting.WeasyprintTool | Build | CI pipeline execution |
+| DemaConsulting.PrintMark.Tool | Build | CI pipeline execution and FileAssert checks of the PDFs |
+| DemaConsulting.SbomMark | Build | CI pipeline execution, self-validation, and FileAssert checks of the SBOMs |
 | DemaConsulting.FileAssert | Build | CI pipeline execution |
 | dotnet-sonarscanner | Build | CI pipeline execution and FileAssert report-task check |
 | DemaConsulting.SysML2Tools | Build | CI pipeline execution and self-validation |

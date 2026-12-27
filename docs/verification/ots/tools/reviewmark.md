@@ -22,15 +22,15 @@ review plan and review report documents.
 ### Test Scenarios
 
 - **ReviewMark_CoverageReport**: The CI pipeline invokes
-  `dotnet reviewmark --definition .reviewmark.yaml --plan docs/code_review_plan/plan.md
-  --plan-depth 1 --report docs/code_review_report/report.md --report-depth 1` in the
+  `dotnet reviewmark --definition .reviewmark.yaml --plan docs/code_review_plan/generated/plan.md
+  --plan-depth 1 --report docs/code_review_report/generated/report.md --report-depth 1` in the
   `build-docs` job. A passing step confirms ReviewMark successfully read `.reviewmark.yaml`
   and generated the review plan and report documents, reporting file coverage across all
   review-sets.
-- **Review plan generation**: `dotnet reviewmark --plan docs/code_review_plan/plan.md`
+- **Review plan generation**: `dotnet reviewmark --plan docs/code_review_plan/generated/plan.md`
   produces a plan document listing all files grouped by review-set. Successful subsequent
-  PandocTool and WeasyprintTool processing confirms the output is well-formed markdown.
-- **Review report generation**: `dotnet reviewmark --report docs/code_review_report/report.md`
+  PrintMark compilation confirms the output is well-formed markdown.
+- **Review report generation**: `dotnet reviewmark --report docs/code_review_report/generated/report.md`
   produces a report showing review status for each file. Successful subsequent PDF
   conversion confirms the output is well-formed markdown.
 - **ReviewMark_SelfValidation**: `dotnet reviewmark --validate --results artifacts/reviewmark-self-validation.trx`

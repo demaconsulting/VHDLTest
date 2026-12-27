@@ -30,4 +30,4 @@ dotnet sonarmark \
   --depth 1
 ```
 
-The generated markdown is converted to HTML by PandocTool and to PDF by WeasyprintTool.
+The generated markdown is compiled to PDF by PrintMark.
