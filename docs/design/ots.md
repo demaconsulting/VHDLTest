@@ -42,9 +42,8 @@ are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`:
 | DemaConsulting.BuildMark | Build notes generation |
 | DemaConsulting.VersionMark | Tool version capture |
 | DemaConsulting.ReviewMark | Formal review enforcement |
-| DemaConsulting.PandocTool | Markdown to HTML conversion |
-| DemaConsulting.WeasyprintTool | HTML to PDF conversion |
-| DemaConsulting.CanvasNet.Tool | Diagram rendering in the Pandoc filter and the hero image |
+| DemaConsulting.PrintMark.Tool | Markdown to PDF document compilation |
+| DemaConsulting.CanvasNet.Tool | README hero image rendering and comparison |
 | DemaConsulting.FileAssert | Document and artifact assertions in CI |
 | DemaConsulting.SarifMark | SARIF report processing |
 | DemaConsulting.SonarMark | SonarCloud quality gate check |

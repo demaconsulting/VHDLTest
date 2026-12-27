@@ -427,7 +427,7 @@ sections:
               - VHDLTest-SelfTest-Run
 
           - id: VHDLTest-Validate-Depth
-            title: VHDLTest shall support a --depth <n> option that controls the Markdown heading level in validation reports.
+            title: VHDLTest shall support a `--depth <n>` option that controls the Markdown heading level in validation reports.
             tags: [system]
             justification: |
               Allowing users to configure the heading depth makes it easier to embed validation

@@ -29,7 +29,7 @@ review plan and review report documents.
   review-sets.
 - **Review plan generation**: `dotnet reviewmark --plan docs/code_review_plan/plan.md`
   produces a plan document listing all files grouped by review-set. Successful subsequent
-  PandocTool and WeasyprintTool processing confirms the output is well-formed markdown.
+  PrintMark compilation confirms the output is well-formed markdown.
 - **Review report generation**: `dotnet reviewmark --report docs/code_review_report/report.md`
   produces a report showing review status for each file. Successful subsequent PDF
   conversion confirms the output is well-formed markdown.

@@ -23,8 +23,8 @@ evidence:
 - **Pipeline evidence**: `lint.ps1` runs `dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml'` against
   the actual VHDLTest model and fails the build on any syntax or reference error. The build-docs
   job runs `dotnet sysml2tools render` to produce one SVG file per declared view under
-  `docs/design/generated/`. Pandoc then compiles `docs/design/*.md`, which embed those SVG files by
-  filename. Because a compiled PDF with a missing image does not fail the build, FileAssert asserts
+  `docs/design/generated/`. PrintMark then compiles `docs/design/*.md`, which embed those SVG files by
+  filename. Because a design diagram is easy to leave out of the model or the project, FileAssert asserts
   after the render step that every declared view's SVG file exists and is well-formed XML
   (`SysML2Tools_DesignDiagramsSvg`). A CI build failure at either step is evidence that SysML2Tools did not
   produce the required model validation or diagrams against the real model.

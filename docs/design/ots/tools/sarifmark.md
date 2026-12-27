@@ -26,5 +26,5 @@ dotnet sarifmark \
   --depth 1
 ```
 
-The generated markdown is then converted to HTML by PandocTool and to PDF by WeasyprintTool
+The generated markdown is then compiled to PDF by PrintMark
 as part of the code quality document.

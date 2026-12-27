@@ -71,19 +71,17 @@ sections:
           - VHDLTest-OTS-SonarScanner-Publish
 
       - id: VHDLTest-Quality-DocumentationTooling
-        title: The repository shall rely on PandocTool, WeasyprintTool, and CanvasNet to render compliance documents to PDF.
+        title: The repository shall rely on PrintMark and CanvasNet to compile compliance documents to PDF and draw the README banner.
         tags: [quality]
         justification: |
-          Converting generated markdown documentation into distributable PDF compliance
-          evidence depends on PandocTool and WeasyprintTool, and the diagrams of those
-          documents are drawn by the CanvasNet Pandoc filter. This grouping requirement
-          links those OTS requirements to the quality root so they participate in orphan
-          detection without being falsely reported as disconnected from VHDLTest
+          Compiling generated markdown documentation into distributable PDF compliance
+          evidence depends on PrintMark, which draws the diagrams of those documents itself,
+          and the README hero banner is drawn and checked by CanvasNet. This grouping
+          requirement links those OTS requirements to the quality root so they participate
+          in orphan detection without being falsely reported as disconnected from VHDLTest
           functionality.
         children:
-          - VHDLTest-OTS-PandocTool
-          - VHDLTest-OTS-WeasyprintTool
-          - VHDLTest-OTS-CanvasNet-PandocFilter
+          - VHDLTest-OTS-PrintMark
           - VHDLTest-OTS-CanvasNet-Render
 
       - id: VHDLTest-Quality-TestAndModelingUtilities

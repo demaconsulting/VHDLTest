@@ -34,5 +34,5 @@ dotnet fileassert expected-file.md generated-file.md
 A non-zero exit code from FileAssert causes the CI step to fail, preventing outputs that
 diverge from the baseline from reaching the release artifacts. FileAssert also supports a
 YAML-driven test configuration (`.fileassert.yaml`) that groups existence and content checks
-across document collections, providing structured OTS verification evidence for PandocTool
-and WeasyprintTool outputs.
+across document collections, providing structured OTS verification evidence for PrintMark
+outputs.
