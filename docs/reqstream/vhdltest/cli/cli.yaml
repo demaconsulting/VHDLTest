@@ -24,6 +24,7 @@ sections:
               - VHDLTest-Cli-ConfigDoc-Missing
               - VHDLTest-Cli-ConfigDoc-Null
               - VHDLTest-Cli-ConfigDoc-Malformed
+              - VHDLTest-Cli-ConfigDoc-StrictYaml
               - VHDLTest-Cli-ConfigDoc-NullFilename
               - VHDLTest-Cli-ConfigDoc-DefaultFiles
               - VHDLTest-Cli-ConfigDoc-DefaultTests

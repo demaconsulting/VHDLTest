@@ -58,20 +58,24 @@ This scenario is tested by `ConfigDocument_ReadFile_ScalarValues_KeepWrittenText
 `NULL`, or an empty entry) stays null at its position.
 This scenario is tested by `ConfigDocument_ReadFile_NullEntries_StayNull`.
 
-**ReadFile_RepeatedKey_KeepsLastValue**: Verifies that a key written twice keeps its last
-value, including a null.
-This scenario is tested by `ConfigDocument_ReadFile_RepeatedKey_KeepsLastValue`.
+**ReadFile_RepeatedKey_IsRefusedAtTheSecondOccurrence**: Verifies that a key written twice
+is refused as `Duplicate key` at the position of the second occurrence, and that plain,
+quoted, and explicit repeats are all refused.
+This scenario is tested by `ConfigDocument_ReadFile_RepeatedKey_IsRefusedAtTheSecondOccurrence`
+and `ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition`.
 
 **ReadFile_AnchorsAndAliases_AreResolved**: Verifies that an aliased list and an aliased
 scalar are read as the nodes of their anchors, and that an alias of a null is an empty list.
 This scenario is tested by `ConfigDocument_ReadFile_AnchorsAndAliases_AreResolved` and
 `ConfigDocument_ReadFile_AliasOfNull_IsEmptyList`.
 
-**ReadFile_SupportedTags_GiveTheirText**: Verifies the text of the entries with the tags
-`!!str`, `!!int`, `!!float`, `!!bool`, `!!timestamp`, and `!!map`, that a null is null
-whatever its supported tag, and that a tag on a key is ignored.
-This scenario is tested by `ConfigDocument_ReadFile_SupportedTags_GiveTheirText`,
-`ConfigDocument_ReadFile_TaggedNull_IsNull`, and `ConfigDocument_ReadFile_TaggedKeys_AreRead`.
+**ReadFile_CoreTagsThatFit_KeepWrittenText**: Verifies that the Core tags `!!str`, `!!int`,
+`!!float`, and `!!bool` on text that fits them keep the text as written (`!!int 010` is `010`,
+`!!str true` is `true`), that a null is null only when untagged or tagged `!!null`, and
+that `!!map`, `!!seq`, and `!!str` on keys and collections that fit are accepted.
+This scenario is tested by `ConfigDocument_ReadFile_CoreTagsThatFit_KeepWrittenText`,
+`ConfigDocument_ReadFile_TaggedNull_IsNullOnlyWithNullTag`, and
+`ConfigDocument_ReadFile_CoreTagsOnCollectionsAndKeys_AreAccepted`.
 
 **ReadFile_NoContent_ReportsNullDocument**: Verifies that an empty file, a file with only
 white space, a comment, a document marker, a null, or an anchor reports that the document
@@ -79,11 +83,12 @@ is null.
 This scenario is tested by `ConfigDocument_ReadFile_NoContent_ReportsNullDocument`.
 
 **ReadFile_InvalidContent_IsRefusedWithReasonAndPosition**: Verifies that an unknown or
-differently cased key, a merge key, an alias of an anchor that is not defined earlier, an
-alias or collection used as a key, a second document, a document that is not a mapping, a
-list that is not a sequence, an entry that is not a scalar, a tag that is not supported, and
-a text that does not match its tag are each refused with the reason and the one-based line
-and column of the problem.
+differently cased key, a merge key, a repeated key, an alias of an anchor that is not defined
+earlier, an alias or collection used as a key, a second document, a document that is not a
+mapping, a list that is not a sequence, an entry that is not a scalar, a tag outside the Core
+schema (`!custom`, `!!timestamp`, `!!binary`), and a Core tag that does not match its value
+(`!!int abc`, `!!bool yes`, `!!int 1_000`, `!!null x`, `!!seq` on a mapping) are each refused
+with the reason and the one-based line and column of the problem.
 This scenario is tested by `ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition`
 and `ConfigDocument_ReadFile_MergeKey_IsNotExpanded`.
 

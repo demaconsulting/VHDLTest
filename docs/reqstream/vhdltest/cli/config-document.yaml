@@ -29,12 +29,11 @@ sections:
                   - ConfigDocument_ReadFile_YamlStyles_AreRead
                   - ConfigDocument_ReadFile_ScalarValues_KeepWrittenText
                   - ConfigDocument_ReadFile_NullEntries_StayNull
-                  - ConfigDocument_ReadFile_RepeatedKey_KeepsLastValue
                   - ConfigDocument_ReadFile_AnchorsAndAliases_AreResolved
                   - ConfigDocument_ReadFile_AliasOfNull_IsEmptyList
-                  - ConfigDocument_ReadFile_SupportedTags_GiveTheirText
-                  - ConfigDocument_ReadFile_TaggedNull_IsNull
-                  - ConfigDocument_ReadFile_TaggedKeys_AreRead
+                  - ConfigDocument_ReadFile_CoreTagsThatFit_KeepWrittenText
+                  - ConfigDocument_ReadFile_TaggedNull_IsNullOnlyWithNullTag
+                  - ConfigDocument_ReadFile_CoreTagsOnCollectionsAndKeys_AreAccepted
                   - ConfigDocument_ReadFile_MergeKey_IsNotExpanded
                   - ConfigDocument_ReadFile_TestDataFiles_AreRead
 
@@ -69,10 +68,28 @@ sections:
                   - ConfigDocument_ReadFile_MalformedContent_ThrowsInvalidOperationException
                   - ConfigDocument_ReadFile_SyntaxError_ReportsFileAndKeepsParserException
                   - ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition
+                  - ConfigDocument_ReadFile_RepeatedKey_IsRefusedAtTheSecondOccurrence
                   - ConfigDocument_ReadFile_NestingBeyondLimit_IsRefusedWithoutOverflow
                   - ConfigDocument_ReadFile_DeepUnknownKey_ReportsNestingLimit
                   - ConfigDocument_ReadFile_AliasBomb_IsRefusedWithoutExpansion
                   - ConfigDocument_ReadFile_ControlCharacter_Throws
+
+              - id: VHDLTest-Cli-ConfigDoc-StrictYaml
+                title: >-
+                  The ConfigDocument class shall read the configuration file as strict YAML 1.2 with the Core schema,
+                  and shall reject a tag outside the Core schema, a Core tag that does not match its value, a repeated
+                  key, and a second document.
+                justification: |
+                  A tag never converts a value, and no YAML 1.1 value or tag is read, so a configuration file means
+                  the same to every YAML 1.2 reader. A repeated key or a second document would otherwise hide part
+                  of the configuration without a message.
+                tests:
+                  - ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition
+                  - ConfigDocument_ReadFile_RepeatedKey_IsRefusedAtTheSecondOccurrence
+                  - ConfigDocument_ReadFile_CoreTagsThatFit_KeepWrittenText
+                  - ConfigDocument_ReadFile_TaggedNull_IsNullOnlyWithNullTag
+                  - ConfigDocument_ReadFile_CoreTagsOnCollectionsAndKeys_AreAccepted
+                  - ConfigDocument_ReadFile_MergeKey_IsNotExpanded
 
               - id: VHDLTest-Cli-ConfigDoc-DefaultFiles
                 title: ConfigDocument shall initialize Files to an empty list when not specified.

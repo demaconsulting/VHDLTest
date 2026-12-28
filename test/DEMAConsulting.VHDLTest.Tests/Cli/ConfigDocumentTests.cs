@@ -329,17 +329,16 @@ public class ConfigDocumentTests
     }
 
     /// <summary>
-    /// Test that a key that is repeated keeps its last value, including a null
+    /// Test that a key that is repeated is an error at the second occurrence, whatever the values are
     /// </summary>
     [Fact]
-    public void ConfigDocument_ReadFile_RepeatedKey_KeepsLastValue()
+    public void ConfigDocument_ReadFile_RepeatedKey_IsRefusedAtTheSecondOccurrence()
     {
-        // Act: files repeated with a list, tests repeated with a null
-        var config = Read("files: [a]\nfiles: [b]\ntests: [c]\ntests: ~\n");
+        // Act: tests is repeated with a null, after files
+        var ex = ReadInvalid("files: [a]\ntests: [c]\ntests: ~\n");
 
-        // Assert: the last value wins
-        Assert.Equal(["b"], config.Files);
-        Assert.Empty(config.Tests);
+        // Assert: the reason and the position of the second occurrence
+        Assert.Contains("Duplicate key (line 3, column 1)", ex.InnerException!.Message);
     }
 
     /// <summary>
@@ -348,12 +347,12 @@ public class ConfigDocumentTests
     [Fact]
     public void ConfigDocument_ReadFile_AnchorsAndAliases_AreResolved()
     {
-        // Act: a list that is aliased, and a scalar that is aliased inside a list
-        var config = Read("files: &x [a, b]\ntests: [&t c, *t]\nfiles: *x\n");
+        // Act: a list that is aliased as the other list, and a scalar that is aliased inside a list
+        var config = Read("files: &x [a, b, &t c, *t]\ntests: *x\n");
 
         // Assert: the aliases stand for the nodes of their anchors
-        Assert.Equal(["a", "b"], config.Files);
-        Assert.Equal(["c", "c"], config.Tests);
+        Assert.Equal(["a", "b", "c", "c"], config.Files);
+        Assert.Equal(["a", "b", "c", "c"], config.Tests);
     }
 
     /// <summary>
@@ -409,6 +408,12 @@ public class ConfigDocumentTests
     [InlineData("x: &d {files: [a]}\n<<: *d\n", "Property 'x'")]
     [InlineData("base: &b {files: [a]}\nfiles: [a]\n", "Property 'base'")]
 
+    // A key that is repeated, plain, quoted or explicit, at its second occurrence
+    [InlineData("files: [a]\nfiles: [b]\n", "Duplicate key (line 2, column 1)")]
+    [InlineData("files: [a]\n'files': [b]\n", "Duplicate key (line 2, column 1)")]
+    [InlineData("{files: [a], tests: [b], files: [c]}\n", "Duplicate key (line 1, column 26)")]
+    [InlineData("files: ~\n? files\n: ~\n", "Duplicate key (line 2, column 3)")]
+
     // An alias of an anchor that is not defined earlier
     [InlineData("files: *nope\n", "line 1, column 8")]
     [InlineData("files: [*x, &x a]\n", "line 1, column 9")]
@@ -433,8 +438,7 @@ public class ConfigDocumentTests
     [InlineData("hello\n", "The configuration document must be a mapping")]
     [InlineData("''\n", "The configuration document must be a mapping")]
     [InlineData("42\n", "The configuration document must be a mapping")]
-    [InlineData("!!map {files: [a]}\n", "The configuration document must be a mapping")]
-    [InlineData("!custom {files: [a]}\n", "The configuration document must be a mapping")]
+    [InlineData("!!seq [files]\n", "The configuration document must be a mapping")]
 
     // A list that is not a sequence, or an entry that is not a scalar
     [InlineData("files: a.vhd\n", "A list must be a sequence (line 1, column 8)")]
@@ -443,33 +447,51 @@ public class ConfigDocumentTests
     [InlineData("files: 'null'\n", "A list must be a sequence")]
     [InlineData("files: |\n  a\n", "A list must be a sequence")]
     [InlineData("files: {a: b}\n", "A list must be a sequence")]
+    [InlineData("files: !!map {a: b}\n", "A list must be a sequence")]
     [InlineData("tests: true\n", "A list must be a sequence")]
-    [InlineData("files: !custom [a]\n", "A list must be a sequence")]
-    [InlineData("files: !!seq [a]\n", "A list must be a sequence")]
-    [InlineData("files: !!str [a]\n", "A list must be a sequence")]
     [InlineData("files: [[a]]\n", "A list entry must be a scalar (line 1, column 9)")]
     [InlineData("files: [{a: b}]\n", "A list entry must be a scalar")]
+    [InlineData("files: [!!map {a: b}]\n", "A list entry must be a scalar (line 1, column 9)")]
+    [InlineData("files: [!!seq [a]]\n", "A list entry must be a scalar")]
     [InlineData("tests:\n- - a\n", "A list entry must be a scalar (line 2, column 3)")]
-    [InlineData("files: [!!set {}]\n", "A list entry must be a scalar")]
-    [InlineData("files: [!!str {a: b}]\n", "A list entry must be a scalar")]
 
-    // A tag that is not supported, even on a null
-    [InlineData("files: [!custom a]\n", "The tag '!custom' is not supported (line 1, column 9)")]
-    [InlineData("files: [!custom ~]\n", "The tag '!custom' is not supported")]
-    [InlineData("files: [!!null ~]\n", "The tag 'tag:yaml.org,2002:null' is not supported")]
-    [InlineData("files: [!!binary YQ==]\n", "The tag 'tag:yaml.org,2002:binary' is not supported")]
-    [InlineData("%TAG !e! tag:example.com,2000:\n---\nfiles: [!e!x a]\n", "The tag 'tag:example.com,2000:x' is not supported")]
+    // A tag that is outside the Core schema, even on a null, a key, a collection or the document
+    [InlineData("files: [!custom a]\n", "Encountered an unresolved tag '!custom' (line 1, column 9)")]
+    [InlineData("files: [!custom ~]\n", "Encountered an unresolved tag '!custom'")]
+    [InlineData("files: !custom [a]\n", "Encountered an unresolved tag '!custom' (line 1, column 8)")]
+    [InlineData("!custom {files: [a]}\n", "Encountered an unresolved tag '!custom' (line 1, column 1)")]
+    [InlineData("&k !custom files: [a]\n", "Encountered an unresolved tag '!custom'")]
+    [InlineData("files: [!!binary YQ==]\n", "Encountered an unresolved tag 'tag:yaml.org,2002:binary'")]
+    [InlineData("files: [!!set {}]\n", "Encountered an unresolved tag 'tag:yaml.org,2002:set'")]
+    [InlineData("files: [!!timestamp 2001-12-15]\n", "Encountered an unresolved tag 'tag:yaml.org,2002:timestamp' (line 1, column 9)")]
+    [InlineData("files: [!!timestamp 2001-12-15T02:59:43]\n", "Encountered an unresolved tag 'tag:yaml.org,2002:timestamp'")]
+    [InlineData("files: [!!timestamp abc]\n", "Encountered an unresolved tag 'tag:yaml.org,2002:timestamp'")]
+    [InlineData("%TAG !e! tag:example.com,2000:\n---\nfiles: [!e!x a]\n", "Encountered an unresolved tag 'tag:example.com,2000:x'")]
 
-    // A text that does not match its tag
-    [InlineData("files: [!!int abc]\n", "'abc' is not a valid value for the tag 'tag:yaml.org,2002:int'")]
-    [InlineData("files: [!!int 1.5]\n", "is not a valid value for the tag")]
-    [InlineData("files: [!!int 99999999999]\n", "is not a valid value for the tag")]
-    [InlineData("files: [!!int '']\n", "is not a valid value for the tag")]
-    [InlineData("files: [!!bool maybe]\n", "is not a valid value for the tag")]
-    [InlineData("files:\n- !!bool |+\n  yes\n\n", "is not a valid value for the tag")]
-    [InlineData("files: [!!float abc]\n", "is not a valid value for the tag")]
-    [InlineData("files: [!!timestamp abc]\n", "is not a valid value for the tag")]
-    [InlineData("files: [!!map x]\n", "is not a valid value for the tag")]
+    // A Core tag that does not match the value that it is written on
+    [InlineData("files: [!!int abc]\n", "The tag 'tag:yaml.org,2002:int' does not match the value (line 1, column 9)")]
+    [InlineData("files: [!!int 1.5]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!int '']\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!int 1_000]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!int 010x]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!int 0b11]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!int 12:30]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!int ~]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
+    [InlineData("files: [!!bool yes]\n", "The tag 'tag:yaml.org,2002:bool' does not match the value")]
+    [InlineData("files: [!!bool Off]\n", "The tag 'tag:yaml.org,2002:bool' does not match the value")]
+    [InlineData("files: [!!bool y]\n", "The tag 'tag:yaml.org,2002:bool' does not match the value")]
+    [InlineData("files: [!!bool maybe]\n", "The tag 'tag:yaml.org,2002:bool' does not match the value")]
+    [InlineData("files:\n- !!bool |+\n  true\n\n", "The tag 'tag:yaml.org,2002:bool' does not match the value")]
+    [InlineData("files: [!!float abc]\n", "The tag 'tag:yaml.org,2002:float' does not match the value")]
+    [InlineData("files: [!!float 1_0.5]\n", "The tag 'tag:yaml.org,2002:float' does not match the value")]
+    [InlineData("files: [!!null x]\n", "The tag 'tag:yaml.org,2002:null' does not match the value")]
+    [InlineData("files: [!!null 'a']\n", "The tag 'tag:yaml.org,2002:null' does not match the value")]
+    [InlineData("files: [!!map x]\n", "The tag 'tag:yaml.org,2002:map' does not match the value")]
+    [InlineData("files: [!!seq x]\n", "The tag 'tag:yaml.org,2002:seq' does not match the value")]
+    [InlineData("files: !!str [a]\n", "The tag 'tag:yaml.org,2002:str' does not match the value (line 1, column 8)")]
+    [InlineData("files: !!map [a]\n", "The tag 'tag:yaml.org,2002:map' does not match the value")]
+    [InlineData("!!seq {files: [a]}\n", "The tag 'tag:yaml.org,2002:seq' does not match the value (line 1, column 1)")]
+    [InlineData("!!int files: [a]\n", "The tag 'tag:yaml.org,2002:int' does not match the value")]
     public void ConfigDocument_ReadFile_InvalidContent_IsRefusedWithReasonAndPosition(string content, string expected)
     {
         // Act
@@ -480,31 +502,32 @@ public class ConfigDocumentTests
     }
 
     /// <summary>
-    /// Test that the supported tags give the text that they have always given
+    /// Test that a Core tag that fits its value is accepted and the text is kept as written
     /// </summary>
     /// <param name="item">The tagged entry</param>
     /// <param name="expected">The text of the entry</param>
     [Theory]
     [InlineData("!!str 1", "1")]
+    [InlineData("!!str true", "true")]
+    [InlineData("!!str yes", "yes")]
+    [InlineData("!!str 0x10", "0x10")]
     [InlineData("!!str ''", "")]
+    [InlineData("!!str", "")]
     [InlineData("!!int 5", "5")]
-    [InlineData("!!int 0x10", "16")]
-    [InlineData("!!int 0b11", "3")]
-    [InlineData("!!int 010", "8")]
-    [InlineData("!!int -0x10", "-16")]
-    [InlineData("!!int 1_000", "1000")]
-    [InlineData("!!int 12:30", "750")]
-    [InlineData("!!float 1e3", "1000")]
-    [InlineData("!!float .inf", "Infinity")]
+    [InlineData("!!int -5", "-5")]
+    [InlineData("!!int 010", "010")]
+    [InlineData("!!int 0o17", "0o17")]
+    [InlineData("!!int 0x1F", "0x1F")]
+    [InlineData("!!float 1e3", "1e3")]
+    [InlineData("!!float .inf", ".inf")]
+    [InlineData("!!float -.INF", "-.INF")]
+    [InlineData("!!float .nan", ".nan")]
     [InlineData("!!float 0.5", "0.5")]
-    [InlineData("!!bool yes", "True")]
-    [InlineData("!!bool Off", "False")]
-    [InlineData("!!bool |\n  yes", "True")]
-    [InlineData("!!timestamp 2001-12-15", "2001-12-15")]
-    [InlineData("!!timestamp 2001-12-15T02:59:43", "12/15/2001 02:59:43")]
+    [InlineData("!!float 5", "5")]
+    [InlineData("!!bool true", "true")]
+    [InlineData("!!bool FALSE", "FALSE")]
     [InlineData("!<tag:yaml.org,2002:str> x", "x")]
-    [InlineData("!!map {a: b}", "(Collection)")]
-    public void ConfigDocument_ReadFile_SupportedTags_GiveTheirText(string item, string expected)
+    public void ConfigDocument_ReadFile_CoreTagsThatFit_KeepWrittenText(string item, string expected)
     {
         // Act
         var config = Read($"files:\n- {item}\n");
@@ -514,29 +537,30 @@ public class ConfigDocumentTests
     }
 
     /// <summary>
-    /// Test that a null scalar is null whatever its supported tag, and that an unsupported tag is refused
-    /// even on a null
+    /// Test that a null is null with the tag of a null, and that the tag of a string makes it text
     /// </summary>
     [Fact]
-    public void ConfigDocument_ReadFile_TaggedNull_IsNull()
+    public void ConfigDocument_ReadFile_TaggedNull_IsNullOnlyWithNullTag()
     {
-        // Act: a null with the tags of a string, an integer, a boolean, a float and a timestamp
-        var config = Read("files: [!!str null, !!int ~, !!bool ~, !!float ~, !!timestamp ~]\ntests: !!int null\n");
+        // Act: nulls with the null tag, and null spellings with the string tag
+        var config = Read("files: [!!null ~, !!null null, !!null '', !!null, !!str null, !!str ~]\ntests: !!null null\n");
 
-        // Assert
-        Assert.Equal(5, config.Files.Length);
-        Assert.All(config.Files, Assert.Null);
+        // Assert: the null tag gives null and the string tag gives the text
+        Assert.Equal(6, config.Files.Length);
+        Assert.All(config.Files.Take(4), Assert.Null);
+        Assert.Equal("null", config.Files[4]);
+        Assert.Equal("~", config.Files[5]);
         Assert.Empty(config.Tests);
     }
 
     /// <summary>
-    /// Test that a tag on a key is ignored, as it has always been
+    /// Test that the Core tags of a collection and of a key are accepted when they fit
     /// </summary>
     [Fact]
-    public void ConfigDocument_ReadFile_TaggedKeys_AreRead()
+    public void ConfigDocument_ReadFile_CoreTagsOnCollectionsAndKeys_AreAccepted()
     {
         // Act
-        var config = Read("!!str files: [a]\n&k !custom tests: [b]\n");
+        var config = Read("!!map {!!str files: !!seq [a], tests: !!seq [b]}\n");
 
         // Assert
         Assert.Equal(["a"], config.Files);

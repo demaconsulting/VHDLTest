@@ -15,7 +15,7 @@ with the tool.
 - `Parser.CreateParser(TextReader, int)` to read the whole text as parsing events (`DocumentStart`, `MappingStart`,
   `SequenceStart`, `Scalar`, `AnchorAlias`, and their ends), with the nesting limit of 64 levels stated explicitly
 - The `Scalar` event for the text, style, and tag of a scalar, and the `MappingStart` and `SequenceStart` events for
-  the tag of a collection
+  the tag of a collection; every tag is checked against the YAML Core schema and its node
 - The `Start` `Mark` (zero-based line and column) of each event, for the one-based position that a refused document
   reports
 - `YamlException` to report a syntax error or a document that is nested too deeply
@@ -58,7 +58,11 @@ catch (Exception ex)
 4. A `YamlException` from the parser is kept as the inner exception of the `InvalidOperationException`. A document
    that is valid YAML but not a configuration document is refused with an `InvalidDataException` that carries the
    reason and the one-based line and column, which are the zero-based `Mark` plus one.
-5. A merge key (`<<`) is an ordinary key, so it is refused as an unknown key; it is never expanded.
+5. A merge key (`<<`) is an ordinary key, so it is refused as an unknown key; it is never expanded. A key written
+   twice is refused at its second occurrence.
+6. A tag is checked as its node is read: a tag outside the Core schema is refused as unresolved, and a Core tag must
+   fit its node (`!!int abc` and `!!bool yes` are refused), so a tag never converts a value and the text of a scalar
+   is always kept as written.
 
 The package version is an exact pin because the behavior that the reader relies on (the limit, the character set, the
 indentation rules of flow collections, the reasons and positions of errors) can change between releases. An upgrade is
