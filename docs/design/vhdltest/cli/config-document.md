@@ -35,25 +35,27 @@ never expanded), and fills a new `ConfigDocument` from the tree. Throws
 `ConfigDocument` that is returned always has non-null arrays: a missing key and an explicit
 null (`files: null`) are both empty arrays.
 
-The rules that the YAML part applies, which are the rules that the configuration has always
-had:
+The rules that the YAML part applies are those of strict YAML 1.2 with the Core schema; no input
+is relaxed or pre-processed:
 
 - The text holds one YAML document. A second document, even an empty one, is refused, and a
   syntax error anywhere in the text is refused. The nesting limit is 64 levels.
-- The document is a mapping, without a tag, whose keys are the scalars `files` and `tests`
+- The document is a mapping whose keys are the scalars `files` and `tests`
   only (compared as written, so keys are case sensitive and a merge key `<<` is an unknown
-  key). A key that is an alias or a collection is refused. A key written twice keeps its
-  last value, even a null.
-- Each value is null or a sequence, without a tag, of scalars. A plain scalar that is
+  key, never expanded). A key that is an alias or a collection is refused. A key written twice
+  is refused as `Duplicate key`, at the second occurrence.
+- Each value is null or a sequence of scalars. A plain scalar with no tag that is
   empty, `~`, `null`, `Null`, or `NULL` is null, and a null entry stays null in the array.
-  Any other scalar is its text as written, whatever its style, so `123`, `true`, and `'null'`
-  stay text.
-- An explicit tag on a scalar is accepted for `!!str` (the text), `!!int`, `!!float`, and
-  `!!bool` (the value is read and its invariant text is returned, so `!!int 0x10` is `16`
-  and `!!bool yes` is `True`), `!!timestamp` (the date as `yyyy-MM-dd` when it has no time of
-  day, otherwise the invariant general date and time), and `!!map` on a mapping entry (the
-  text `(Collection)`). Any other tag, and a text that does not match its tag, is refused.
-  A tag on a key is ignored.
+  Any other scalar is its text as written, whatever its style, so `123`, `true`, `yes`, and
+  `'null'` stay text.
+- A tag is checked on every node, key or value. A tag outside the Core schema (`!!null`, `!!bool`,
+  `!!int`, `!!float`, `!!str`, `!!seq`, `!!map`) is refused with `Encountered an unresolved tag`, so
+  `!!timestamp`, `!!binary`, and a local tag such as `!custom` are refused. A Core tag that does not match its
+  node is refused with `The tag ... does not match the value`: `!!int`, `!!float`, `!!bool`, and `!!null` fit
+  only text that the Core schema reads as that type (`!!bool yes`, `!!int 1_000`, `!!int 0b11`, and
+  `!!int 12:30` are refused), `!!seq` fits only a sequence, `!!map` only a mapping, and `!!str` any scalar. A tag never
+  converts a value: `!!int 10` is the text `10`, and `!!str null` is the text `null`, while `!!null` gives null.
+  A scalar in a list is never a collection, so `!!map` on an entry is refused as an entry that is not a scalar.
 - An anchor must be defined before the alias that names it.
 
 A document that is valid YAML but breaks these rules is refused with an `InvalidDataException`

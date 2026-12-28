@@ -18,7 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using System.Globalization;
+using System.Text.RegularExpressions;
 using SharpYaml;
 using SharpYaml.Events;
 
@@ -42,11 +42,13 @@ namespace DEMAConsulting.VHDLTest.Cli;
 ///         handled explicitly, as a value and as a mapping key.
 ///     </para>
 ///     <para>
-///         The rules are the ones that the configuration has always had: one document; a mapping with the keys
-///         <c>files</c> and <c>tests</c> only (a repeated key keeps its last value); each value a sequence of
-///         scalars, or null; a null spelling (<c>null</c>, <c>~</c>, an empty value) is null; the explicit tags
-///         <c>!!str</c>, <c>!!int</c>, <c>!!float</c>, <c>!!bool</c> and <c>!!timestamp</c> are accepted on a
-///         scalar and every other tag is refused. Failures are reported as exceptions with a one-based position,
+///         The rules are strict YAML 1.2 with the Core schema, and no input is relaxed or pre-processed: one
+///         document; a mapping with the keys <c>files</c> and <c>tests</c> only, each given once; each value a
+///         sequence of scalars, or null; a null spelling (<c>null</c>, <c>~</c>, an empty value) is null. Every
+///         scalar is text, and is kept as written: a tag never converts it. A tag must be in the Core schema
+///         (<c>!!null</c>, <c>!!bool</c>, <c>!!int</c>, <c>!!float</c>, <c>!!str</c>, <c>!!seq</c>,
+///         <c>!!map</c>) and must fit the node that carries it (<c>!!int abc</c> and <c>!!bool yes</c> are
+///         refused), and any other tag is refused. Failures are reported as exceptions with a one-based position,
 ///         and <see cref="ReadFile"/> wraps them. The class holds no state and is thread-safe.
 ///     </para>
 /// </remarks>
@@ -73,6 +75,11 @@ public partial class ConfigDocument
     private const string StrTag = "tag:yaml.org,2002:str";
 
     /// <summary>
+    ///     The tag of a null, as the parser expands <c>!!null</c>.
+    /// </summary>
+    private const string NullTag = "tag:yaml.org,2002:null";
+
+    /// <summary>
     ///     The tag of an integer, as the parser expands <c>!!int</c>.
     /// </summary>
     private const string IntTag = "tag:yaml.org,2002:int";
@@ -88,34 +95,14 @@ public partial class ConfigDocument
     private const string BoolTag = "tag:yaml.org,2002:bool";
 
     /// <summary>
-    ///     The tag of a timestamp, as the parser expands <c>!!timestamp</c>.
+    ///     The tag of a sequence, as the parser expands <c>!!seq</c>.
     /// </summary>
-    private const string TimestampTag = "tag:yaml.org,2002:timestamp";
+    private const string SeqTag = "tag:yaml.org,2002:seq";
 
     /// <summary>
     ///     The tag of a mapping, as the parser expands <c>!!map</c>.
     /// </summary>
     private const string MapTag = "tag:yaml.org,2002:map";
-
-    /// <summary>
-    ///     The text that a mapping with the <c>!!map</c> tag stands for in a list of files or tests.
-    /// </summary>
-    private const string CollectionText = "(Collection)";
-
-    /// <summary>
-    ///     The number format of a YAML number: a point for the decimal separator, an underscore for the group
-    ///     separator, and the YAML spellings of infinity and not-a-number.
-    /// </summary>
-    private static readonly NumberFormatInfo YamlNumberFormat = new()
-    {
-        NumberDecimalSeparator = ".",
-        NumberGroupSeparator = "_",
-        NumberGroupSizes = [3],
-        NumberDecimalDigits = 99,
-        NaNSymbol = ".nan",
-        PositiveInfinitySymbol = ".inf",
-        NegativeInfinitySymbol = "-.inf",
-    };
 
     /// <summary>
     ///     Reads the YAML text into a configuration document.
@@ -144,13 +131,14 @@ public partial class ConfigDocument
                 : throw Fail(root.Start, "The configuration document must be a mapping");
         }
 
-        // Anything else than a plain mapping is refused; an explicit tag on the mapping is not supported
-        if (root is not MappingNode { Tag.Length: 0 } mapping)
+        // Anything else than a mapping is refused
+        if (root is not MappingNode mapping)
         {
             throw Fail(root.Start, "The configuration document must be a mapping");
         }
 
         var doc = new ConfigDocument();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (key, value) in mapping.Entries)
         {
             // A key must be a scalar; an alias or a collection used as a key is refused
@@ -159,7 +147,13 @@ public partial class ConfigDocument
                 throw Fail(key.Start, "A key must be a scalar");
             }
 
-            // Only the two known keys are accepted; a repeated key keeps its last value
+            // A key may be given once, at the position of its second occurrence
+            if (!seen.Add(keyScalar.Text))
+            {
+                throw Fail(key.Start, "Duplicate key");
+            }
+
+            // Only the two known keys are accepted (a merge key is an unknown key)
             switch (keyScalar.Text)
             {
                 case FilesKey:
@@ -192,8 +186,8 @@ public partial class ConfigDocument
             case ScalarNode scalar when ConvertScalar(scalar) is null:
                 return [];
 
-            // A sequence holds the texts; a tag on the sequence is not supported
-            case SequenceNode { Tag.Length: 0 } sequence:
+            // A sequence holds the texts
+            case SequenceNode sequence:
                 return [.. sequence.Children.Select(ReadItem)];
 
             default:
@@ -210,195 +204,106 @@ public partial class ConfigDocument
     /// <param name="node">The entry node. Must not be null.</param>
     /// <returns>The text of the entry.</returns>
     /// <exception cref="InvalidDataException">Thrown when the entry is not a scalar.</exception>
-    private static string ReadItem(Node node)
-    {
-        switch (node)
-        {
-            case ScalarNode scalar:
-                return ConvertScalar(scalar)!;
-
-            // A mapping that carries the !!map tag is read as the text of a collection, as it always has been
-            case MappingNode { Tag: MapTag }:
-                return CollectionText;
-
-            default:
-                throw Fail(node.Start, "A list entry must be a scalar");
-        }
-    }
+    private static string ReadItem(Node node) =>
+        node is ScalarNode scalar
+            ? ConvertScalar(scalar)!
+            : throw Fail(node.Start, "A list entry must be a scalar");
 
     /// <summary>
     ///     Gets the text that a scalar stands for.
     /// </summary>
     /// <remarks>
-    ///     A plain scalar that is empty, <c>~</c>, <c>null</c>, <c>Null</c> or <c>NULL</c> is null whatever its
-    ///     tag. Otherwise the text is the text as written; with the <c>!!int</c>, <c>!!float</c> or <c>!!bool</c>
-    ///     tag the scalar is read as that type and its invariant text is returned, so <c>!!int 0x10</c> is
-    ///     <c>16</c> and <c>!!bool yes</c> is <c>True</c>.
+    ///     The text is always the text as written: a tag never converts it, so <c>!!int 10</c> is <c>10</c> and
+    ///     <c>!!str true</c> is <c>true</c>. A plain scalar with no tag that is empty, <c>~</c>, <c>null</c>,
+    ///     <c>Null</c> or <c>NULL</c>, and any scalar with the <c>!!null</c> tag (which fits only those texts), is
+    ///     null. The tag has been checked already, by <see cref="CheckTag"/>.
     /// </remarks>
     /// <param name="scalar">The scalar. Must not be null.</param>
     /// <returns>The text, or null for a null scalar.</returns>
-    /// <exception cref="InvalidDataException">Thrown for a tag that is not supported or a text that does not match its tag.</exception>
     private static string? ConvertScalar(ScalarNode scalar)
     {
-        // Only the tags of strings, numbers, booleans, timestamps and mappings are supported
-        if (scalar.Tag.Length > 0 && scalar.Tag is not (StrTag or IntTag or FloatTag or BoolTag or TimestampTag or MapTag))
+        var isNull = scalar.Tag == NullTag ||
+            (scalar.Tag.Length == 0 && scalar.Style == ScalarStyle.Plain && scalar.Text is "" or "~" or "null" or "Null" or "NULL");
+        return isNull ? null : scalar.Text;
+    }
+
+    /// <summary>
+    ///     Checks that the tag of a node is in the YAML Core schema and fits the node.
+    /// </summary>
+    /// <remarks>
+    ///     A tag never converts a value: <c>!!int</c>, <c>!!bool</c>, <c>!!float</c>, and <c>!!null</c> are accepted
+    ///     only on a scalar that the Core schema reads as that type (the text is kept as written, as for an
+    ///     untagged scalar), <c>!!seq</c> only on a sequence, <c>!!map</c> only on a mapping, and <c>!!str</c> on
+    ///     any scalar. Any other tag is refused. Stateless and thread-safe.
+    /// </remarks>
+    /// <param name="tag">The resolved tag. Must not be null or empty.</param>
+    /// <param name="node">The node event that carries the tag. Must not be null.</param>
+    /// <exception cref="InvalidDataException">Thrown when the tag is not allowed on the node.</exception>
+    private static void CheckTag(string tag, NodeEvent node)
+    {
+        if (tag is not (StrTag or NullTag or BoolTag or IntTag or FloatTag or SeqTag or MapTag))
         {
-            throw Fail(scalar.Start, $"The tag '{scalar.Tag}' is not supported");
+            throw Fail(node.Start, $"Encountered an unresolved tag '{tag}'");
         }
 
-        // A plain null spelling is null
-        if (scalar.Style == ScalarStyle.Plain && scalar.Text is "" or "~" or "null" or "Null" or "NULL")
+        var fits = node switch
         {
-            return null;
-        }
+            Scalar scalar => ScalarFitsTag(tag, scalar.Value ?? string.Empty),
+            MappingStart => tag == MapTag,
+            SequenceStart => tag == SeqTag,
+            _ => true,
+        };
 
-        try
+        if (!fits)
         {
-            return scalar.Tag switch
-            {
-                IntTag => ParseInteger(scalar.Text).ToString(CultureInfo.InvariantCulture),
-                FloatTag => double.Parse(scalar.Text, YamlNumberFormat).ToString(CultureInfo.InvariantCulture),
-                BoolTag => ParseBoolean(scalar.Text) ? bool.TrueString : bool.FalseString,
-                TimestampTag => ParseTimestamp(scalar.Text),
-                MapTag => throw new FormatException("A scalar cannot be read as a mapping"),
-                _ => scalar.Text,
-            };
-        }
-        catch (Exception ex) when (ex is FormatException or OverflowException or IndexOutOfRangeException or ArgumentException)
-        {
-            throw Fail(scalar.Start, $"'{scalar.Text}' is not a valid value for the tag '{scalar.Tag}'");
+            throw Fail(node.Start, $"The tag '{tag}' does not match the value");
         }
     }
 
     /// <summary>
-    ///     Reads a YAML timestamp and gives the text that it has always had in a list: a date with no time of day
-    ///     is <c>yyyy-MM-dd</c>, and any other timestamp is the invariant general date and time, converted to
-    ///     local time when it has an offset.
+    ///     Tells whether the text of a scalar is a value of the type that a Core tag names.
     /// </summary>
-    /// <param name="value">The text. Must not be null.</param>
-    /// <returns>The text of the timestamp; empty for the earliest date.</returns>
-    /// <exception cref="FormatException">Thrown when the text is not a date and time.</exception>
-    private static string ParseTimestamp(string value)
-    {
-        var timestamp = DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-        if (timestamp == DateTime.MinValue)
+    /// <remarks>
+    ///     The patterns are those of the Core schema of YAML 1.2. A float may be written as an integer. Stateless
+    ///     and thread-safe.
+    /// </remarks>
+    /// <param name="tag">The Core tag.</param>
+    /// <param name="text">The text of the scalar.</param>
+    /// <returns><see langword="true"/> when the tag fits the text.</returns>
+    private static bool ScalarFitsTag(string tag, string text) =>
+        tag switch
         {
-            return string.Empty;
-        }
-
-        return timestamp.TimeOfDay == TimeSpan.Zero
-            ? timestamp.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-            : timestamp.ToString(CultureInfo.InvariantCulture);
-    }
+            StrTag => true,
+            NullTag => CoreNullRegex().IsMatch(text),
+            BoolTag => CoreBoolRegex().IsMatch(text),
+            IntTag => CoreIntRegex().IsMatch(text),
+            FloatTag => CoreFloatRegex().IsMatch(text),
+            _ => false,
+        };
 
     /// <summary>
-    ///     Reads a YAML boolean: <c>true</c>, <c>y</c>, <c>yes</c> or <c>on</c>, or <c>false</c>, <c>n</c>,
-    ///     <c>no</c> or <c>off</c>, in any case.
+    ///     The Core schema text of a null.
     /// </summary>
-    /// <param name="value">The text. Must not be null.</param>
-    /// <returns>The boolean.</returns>
-    /// <exception cref="FormatException">Thrown when the text is not a YAML boolean.</exception>
-    private static bool ParseBoolean(string value)
-    {
-        // One trailing line feed is part of a block scalar and is not significant
-        var text = value.EndsWith('\n') ? value[..^1] : value;
-        if (text.Equals("true", StringComparison.OrdinalIgnoreCase) ||
-            text.Equals("y", StringComparison.OrdinalIgnoreCase) ||
-            text.Equals("yes", StringComparison.OrdinalIgnoreCase) ||
-            text.Equals("on", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (text.Equals("false", StringComparison.OrdinalIgnoreCase) ||
-            text.Equals("n", StringComparison.OrdinalIgnoreCase) ||
-            text.Equals("no", StringComparison.OrdinalIgnoreCase) ||
-            text.Equals("off", StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
-        throw new FormatException($"The value \"{value}\" is not a valid YAML Boolean");
-    }
+    [GeneratedRegex(@"^(|~|null|Null|NULL)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreNullRegex();
 
     /// <summary>
-    ///     Reads a YAML integer of 32 bits: decimal, binary (<c>0b</c>), hexadecimal (<c>0x</c>), octal (a
-    ///     leading <c>0</c>) or base 60 (<c>12:30</c>), with an optional sign and underscores between digits.
+    ///     The Core schema text of a boolean.
     /// </summary>
-    /// <param name="value">The text. Must not be null.</param>
-    /// <returns>The integer.</returns>
-    /// <exception cref="FormatException">Thrown when the text is not a YAML integer.</exception>
-    /// <exception cref="OverflowException">Thrown when the integer does not fit in 32 bits.</exception>
-    /// <exception cref="IndexOutOfRangeException">Thrown when the text is empty or holds only a sign.</exception>
-    private static int ParseInteger(string value)
-    {
-        var index = 0;
-        var isNegative = false;
-        ulong result;
+    [GeneratedRegex(@"^(true|True|TRUE|false|False|FALSE)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreBoolRegex();
 
-        // The sign
-        if (value[0] == '-')
-        {
-            index++;
-            isNegative = true;
-        }
-        else if (value[0] == '+')
-        {
-            index++;
-        }
+    /// <summary>
+    ///     The Core schema text of an integer: decimal, octal (<c>0o</c>), or hexadecimal (<c>0x</c>).
+    /// </summary>
+    [GeneratedRegex(@"^([-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreIntRegex();
 
-        if (value[index] == '0')
-        {
-            // Binary, octal, hexadecimal, or a decimal zero
-            var numberBase = 10;
-            if (index != value.Length - 1)
-            {
-                index++;
-                if (value[index] == 'b')
-                {
-                    numberBase = 2;
-                    index++;
-                }
-                else if (value[index] == 'x')
-                {
-                    numberBase = 16;
-                    index++;
-                }
-                else
-                {
-                    numberBase = 8;
-                }
-            }
-
-            // The digits, without underscores
-            var digits = value[index..].Replace("_", string.Empty, StringComparison.Ordinal);
-            result = numberBase switch
-            {
-                16 => ulong.Parse(digits, NumberStyles.HexNumber, YamlNumberFormat),
-                10 => 0,
-                _ => Convert.ToUInt64(digits, numberBase),
-            };
-        }
-        else
-        {
-            // Decimal or base 60: the digits after the first colon are below 60
-            result = 0;
-            var chunks = value[index..].Split(':');
-            for (var i = 0; i < chunks.Length; i++)
-            {
-                var chunk = ulong.Parse(chunks[i].Replace("_", string.Empty, StringComparison.Ordinal), CultureInfo.InvariantCulture);
-                if (i > 0 && chunk >= 60)
-                {
-                    throw new FormatException($"Invalid base-60 digit: '{chunks[i]}'.");
-                }
-
-                result = checked((result * 60) + chunk);
-            }
-        }
-
-        // The checked casts refuse an integer outside 32 bits
-        return isNegative ? checked((int)-(long)result) : checked((int)result);
-    }
+    /// <summary>
+    ///     The Core schema text of a float, including infinity and not-a-number.
+    /// </summary>
+    [GeneratedRegex(@"^([-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN))\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreFloatRegex();
 
     /// <summary>
     ///     Creates the failure that is reported at a position.
@@ -464,17 +369,11 @@ public partial class ConfigDocument
     }
 
     /// <summary>
-    ///     A sequence node: its entries and its explicit tag.
+    ///     A sequence node: its entries.
     /// </summary>
-    /// <param name="tag">The explicit tag of the sequence; empty when it has none.</param>
     /// <param name="start">The position where the node starts.</param>
-    private sealed class SequenceNode(string tag, Mark start) : Node(start)
+    private sealed class SequenceNode(Mark start) : Node(start)
     {
-        /// <summary>
-        ///     Gets the explicit tag of the sequence; empty when it has none.
-        /// </summary>
-        public string Tag { get; } = tag;
-
         /// <summary>
         ///     Gets the entries in document order.
         /// </summary>
@@ -482,17 +381,11 @@ public partial class ConfigDocument
     }
 
     /// <summary>
-    ///     A mapping node: its entries and its explicit tag.
+    ///     A mapping node: its entries.
     /// </summary>
-    /// <param name="tag">The explicit tag of the mapping; empty when it has none.</param>
     /// <param name="start">The position where the node starts.</param>
-    private sealed class MappingNode(string tag, Mark start) : Node(start)
+    private sealed class MappingNode(Mark start) : Node(start)
     {
-        /// <summary>
-        ///     Gets the explicit tag of the mapping; empty when it has none.
-        /// </summary>
-        public string Tag { get; } = tag;
-
         /// <summary>
         ///     Gets the keys and values in document order, repeated keys included.
         /// </summary>
@@ -555,12 +448,14 @@ public partial class ConfigDocument
             switch (parser.Current)
             {
                 case Scalar scalar:
+                    CheckNodeTag(scalar);
                     var scalarNode = new ScalarNode(scalar.Value ?? string.Empty, scalar.Style, scalar.Tag ?? string.Empty, scalar.Start);
                     parser.MoveNext();
                     return Register(scalar, scalarNode);
 
                 case SequenceStart sequenceStart:
-                    var sequenceNode = new SequenceNode(sequenceStart.Tag ?? string.Empty, sequenceStart.Start);
+                    CheckNodeTag(sequenceStart);
+                    var sequenceNode = new SequenceNode(sequenceStart.Start);
                     parser.MoveNext();
                     while (parser.Current is not SequenceEnd)
                     {
@@ -571,7 +466,8 @@ public partial class ConfigDocument
                     return Register(sequenceStart, sequenceNode);
 
                 case MappingStart mappingStart:
-                    var mappingNode = new MappingNode(mappingStart.Tag ?? string.Empty, mappingStart.Start);
+                    CheckNodeTag(mappingStart);
+                    var mappingNode = new MappingNode(mappingStart.Start);
                     parser.MoveNext();
                     while (parser.Current is not MappingEnd)
                     {
@@ -601,6 +497,19 @@ public partial class ConfigDocument
 
                 default:
                     throw new InvalidDataException($"Unexpected YAML event {parser.Current?.GetType().Name}.");
+            }
+        }
+
+        /// <summary>
+        ///     Checks the tag of a node event, when it has one.
+        /// </summary>
+        /// <param name="nodeEvent">The event that starts the node.</param>
+        /// <exception cref="InvalidDataException">Thrown when the tag is not in the Core schema or does not fit.</exception>
+        private static void CheckNodeTag(NodeEvent nodeEvent)
+        {
+            if (!string.IsNullOrEmpty(nodeEvent.Tag))
+            {
+                CheckTag(nodeEvent.Tag, nodeEvent);
             }
         }
 

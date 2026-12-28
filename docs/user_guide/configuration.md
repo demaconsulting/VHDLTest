@@ -49,13 +49,21 @@ The configuration file is read as YAML 1.2 with these rules:
   document, or text that is not valid YAML is the error `Configuration document FILE is invalid`, and a file with no
   content is the error `Configuration document FILE is null`.
 - Each key holds a list of scalars. Write them as a block list (`- name`) or as a flow list (`[a, b]`). A value is
-  read as the text that is written, so `123`, `true`, and `2001-12-14` are text.
-- A key that is written twice keeps its last value. An anchor (`&name`) can be reused with an alias (`*name`) after
-  it; a merge key (`<<`) is not supported and is refused as an unknown key.
+  read as the text that is written, so `123`, `true`, `yes`, and `2001-12-14` are text.
+- A key that is written twice is an error, reported at its second occurrence. An anchor (`&name`) can be reused with
+  an alias (`*name`) after it; a merge key (`<<`) is not supported and is refused as an unknown key.
+- A tag never converts a value. `!!str` is accepted on any scalar, `!!int`, `!!float`, `!!bool`, and `!!null` only on
+  text of that type as YAML 1.2 writes it (the text is still kept as written), `!!seq` only on a list, and `!!map` only
+  on the mapping of the file. Any other tag (`!!timestamp`, `!!binary`, `!custom`) is the error
+  `Encountered an unresolved tag`, and a tag on a value that does not fit it (`!!int abc`, `!!bool yes`,
+  `!!int 1_000`) is the error `The tag ... does not match the value`.
 - The nesting of the file is limited to 64 levels.
 
 A file that was valid before and that this version refuses must be changed in one of these ways:
 
+- A key that is written twice must be written once.
+- A `!!timestamp`, `!!int`, `!!float`, `!!bool`, or `!!map` tag must be removed, or the value quoted when the tag
+  must stay; a `!!map` entry in a list must be removed.
 - A multi-line flow list must be indented below its key, including the closing bracket; a block list needs no
   change.
 - A flow-list entry that starts with `@`, `` ` ``, `%`, `|`, or `>` must be quoted.
