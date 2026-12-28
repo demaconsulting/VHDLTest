@@ -62,8 +62,9 @@ The configuration file is read as YAML 1.2 with these rules:
 A file that was valid before and that this version refuses must be changed in one of these ways:
 
 - A key that is written twice must be written once.
-- A `!!timestamp`, `!!int`, `!!float`, `!!bool`, or `!!map` tag must be removed, or the value quoted when the tag
-  must stay; a `!!map` entry in a list must be removed.
+- A `!!timestamp`, `!!int`, `!!float`, `!!bool`, or `!!map` tag must be removed (an unquoted value is still text), or
+  the value must be changed to text that fits the tag; quoting a value does not make its tag valid. A `!!map` entry
+  in a list must be removed.
 - A multi-line flow list must be indented below its key, including the closing bracket; a block list needs no
   change.
 - A flow-list entry that starts with `@`, `` ` ``, `%`, `|`, or `>` must be quoted.

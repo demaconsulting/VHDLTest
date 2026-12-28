@@ -48,8 +48,8 @@ is relaxed or pre-processed:
   empty, `~`, `null`, `Null`, or `NULL` is null, and a null entry stays null in the array.
   Any other scalar is its text as written, whatever its style, so `123`, `true`, `yes`, and
   `'null'` stay text.
-- A tag is checked on every node, key or value. A tag outside the Core schema (`!!null`, `!!bool`,
-  `!!int`, `!!float`, `!!str`, `!!seq`, `!!map`) is refused with `Encountered an unresolved tag`, so
+- A tag is checked on every node, key or value. Only the Core schema tags (`!!null`, `!!bool`, `!!int`, `!!float`,
+  `!!str`, `!!seq`, `!!map`) are allowed; any other tag is refused with `Encountered an unresolved tag`, so
   `!!timestamp`, `!!binary`, and a local tag such as `!custom` are refused. A Core tag that does not match its
   node is refused with `The tag ... does not match the value`: `!!int`, `!!float`, `!!bool`, and `!!null` fit
   only text that the Core schema reads as that type (`!!bool yes`, `!!int 1_000`, `!!int 0b11`, and
