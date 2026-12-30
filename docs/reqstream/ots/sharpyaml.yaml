@@ -9,7 +9,7 @@ sections:
               SharpYaml shall parse VHDLTest YAML configuration files into parsing events for mappings, sequences, and
               scalars that give the text of each scalar, its style and tag, and its anchor, in document order.
             justification: |
-              SharpYaml (the version pinned in the project file) is the YAML parsing library used by VHDLTest to read
+              SharpYaml (the version referenced in the project file) is the YAML parsing library used by VHDLTest to read
               test configuration files. ConfigDocument builds its own tree from the parsing events, without
               reflection, and converts it into a ConfigDocument instance which is then validated and converted into an
               Options record for test execution. Block and flow collections, quoted and unquoted scalars, anchors and

@@ -9,7 +9,7 @@ exercised, and the integration pattern for each OTS item.
 
 VHDLTest follows a policy of minimal OTS dependency: only libraries that provide significant
 functionality that would be complex and error-prone to implement in-house are included. Each
-OTS dependency is pinned to a specific version and reviewed for license compatibility. Runtime
+OTS dependency is referenced by a plain (minimum) version and reviewed for license compatibility. Runtime
 dependencies are limited to those required at end-user execution time; build and analysis tools
 are included only as `PrivateAssets` or as local .NET tools in `.config/dotnet-tools.json`.
 
