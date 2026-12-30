@@ -26,7 +26,7 @@ would make the reader reflection-dependent, expand aliases, and hide node positi
 
 ### Integration Pattern
 
-SharpYaml is consumed as an exact-pin package reference of the tool. `ConfigDocument` is the only unit that uses it,
+SharpYaml is consumed as a plain-version package reference of the tool. `ConfigDocument` is the only unit that uses it,
 in its `ConfigDocument.Yaml.cs` part; no SharpYaml type appears in a public signature. No state is shared between
 reads and nothing needs disposal or initialization.
 
@@ -64,7 +64,8 @@ catch (Exception ex)
    fit its node (`!!int abc` and `!!bool yes` are refused), so a tag never converts a value and the text of a scalar
    is always kept as written.
 
-The package version is an exact pin because the behavior that the reader relies on (the limit, the character set, the
-indentation rules of flow collections, the reasons and positions of errors) can change between releases. An upgrade is
-a deliberate change that, in the same change, reviews the license of the package in the package SBOM and updates this
-design, the OTS requirements, and the verification evidence.
+The package version is a plain (minimum) version. The behavior that the reader relies on (the limit, the character set,
+the indentation rules of flow collections, the reasons and positions of errors) can change between releases, so it is
+proved by the `ConfigDocument` and `Options` tests, not by a version check: an update that changes it fails those
+tests, and is then handled in that change by fixing the reader or the tests, reviewing the license of the package in
+the package SBOM, and updating this design, the OTS requirements, and the verification evidence.

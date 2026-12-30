@@ -8,8 +8,8 @@ SharpYaml is verified through the `ConfigDocument` unit tests in
 `ConfigDocument.ReadFile`, which reads the text with the SharpYaml parser directly; passing tests confirm that SharpYaml
 correctly presents YAML configuration files to `ConfigDocument`. SharpYaml is exercised through the call chain
 `Options.Parse → ConfigDocument.ReadFile → SharpYaml Parser`. No mocking of SharpYaml is performed — the real library is
-exercised in all test scenarios. The version is an exact pin, so an upgrade is a deliberate change that re-runs these
-tests and reviews the evidence below.
+exercised in all test scenarios. The version is a plain (minimum) version, so an update that changes the behavior fails
+these tests, and is then handled by fixing the reader or the tests and reviewing the evidence below.
 
 ### Test Environment
 
